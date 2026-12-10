@@ -503,7 +503,12 @@ uv run python tools/benchmark.py --days 1700 --work /tmp/vm-bench    # ≈ 1 GB 
 A `tests/test_ui_theme.py` böngészőben (Playwright, fej nélküli Chromium) végignézi mind a 12 oldalt
 világos és sötét témában: képernyőkép, háttér-fényesség, nincs fehér/fekete blokk (a beágyazott
 riportban sem), nincs hiba, és egyetlen kérés sem hagyja el a 127.0.0.1-et. Node.js és Playwright
-nélkül automatikusan kimarad. Új kiadásnál: verziószám a `pyproject.toml`-ban és a `package.json`-ban,
+nélkül automatikusan kimarad (a CI-ban kötelező: `VITALMART_REQUIRE_BROWSER=1`).
+
+**CI (GitHub Actions, `.github/workflows/ci.yml`):** minden pull requestnél és a `main`-re küldött
+változtatásnál lefut a `ruff`, a `mypy` és a teljes tesztkészlet Python 3.12-n és 3.13-on, külön
+feladatban pedig a böngészős képernyőteszt (Playwright + Chromium). Csak szintetikus adattal fut;
+hiba esetén a képernyőképek letölthetők a futás oldaláról. Új kiadásnál: verziószám a `pyproject.toml`-ban és a `package.json`-ban,
 új bejegyzés a `CHANGELOG.md` elejére (a tesztek ellenőrzik, hogy a három egyezik).
 
 Szabályok (részletesen a [`CLAUDE.md`](CLAUDE.md)-ben): valódi egészségügyi adat soha nem kerülhet a

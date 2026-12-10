@@ -57,6 +57,9 @@ def _node_env() -> dict[str, str] | None:
 
 
 NODE_ENV = _node_env()
+if NODE_ENV is None and os.environ.get("VITALMART_REQUIRE_BROWSER"):
+    # CI: a skipped browser test must not look like a green one
+    raise RuntimeError("VITALMART_REQUIRE_BROWSER is set but Node.js + Playwright is missing")
 pytestmark = pytest.mark.skipif(NODE_ENV is None, reason="Node.js + Playwright not available")
 
 
