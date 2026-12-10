@@ -77,7 +77,8 @@ címre kötnéd, az alkalmazás nem indul el).
 nincs letöltés). Téma: **Beállítások → Megjelenés → Rendszer szerint / Világos / Sötét**; a választás a
 `data/settings.yaml`-ba kerül (`ui.theme`), így újraindítás után is megmarad, és a beágyazott
 egészségügyi riport is ezt követi. A színek egyetlen fájlban vannak: `config/theme.yaml` (felület és
-riport, világos és sötét változat). Az oldalsáv alján a verziószám látszik, a **Névjegy** oldalon a
+riport, világos és sötét változat; a tulajdonos 2026-12-10-én jóváhagyta – módosítás csak egyeztetés
+után). Az oldalsáv alján a verziószám látszik, a **Névjegy** oldalon a
 verziótörténet.
 
 | Oldal | Tartalom |

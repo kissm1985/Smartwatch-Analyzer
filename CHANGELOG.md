@@ -10,7 +10,7 @@ ugyanezt a listát mutatja; a verziószám forrása a `pyproject.toml`.
 ### Új
 - Új arculat: egységes színpaletta (teal alapszín), egységes ikonkészlet (Material Symbols) a
   navigációban és az oldalcímekben, rendszerbetűkészlet; a paletta egyetlen fájlban van
-  (`config/theme.yaml`).
+  (`config/theme.yaml`); az arculatot a tulajdonos 2026-12-10-én jóváhagyta.
 - Sötét mód: Beállítások → Megjelenés → Rendszer szerint / Világos / Sötét. A választás a helyi
   `settings.yaml`-ba kerül, így újraindítás után is megmarad.
 - Verziószám az oldalsáv alján és új Névjegy oldal a verziótörténettel.

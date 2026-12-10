@@ -1,5 +1,5 @@
 # VitalMart arculat (v1.1) – egyetlen forrás a felület és a HTML-riport színeihez.
-# JAVASLAT, a tulajdonos jóváhagyására vár: „teal” alapszín, semleges szürkék, rendszerbetűk
+# A tulajdonos 2026-12-10-én JÓVÁHAGYTA: „teal” alapszín, semleges szürkék, rendszerbetűk
 # (nincs letöltött / CDN-ről töltött betűkészlet – SPEC 10.1).
 # A Streamlit-téma kulcsai: theme.<kulcs> (lásd streamlit config); a „report” blokk a riport CSS-e.
 
