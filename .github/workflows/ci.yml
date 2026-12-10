@@ -1,0 +1,71 @@
+# VitalMart CI – lint, type check and tests on every push and pull request.
+# Only SYNTHETIC data is used (tools/make_sample_data.py, tests/conftest.py); no real health
+# data ever reaches the runner (CLAUDE.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tesztek (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Telepítés (uv sync, zárolt függőségek)
+        run: uv sync --locked --python ${{ matrix.python }}
+      - name: Lint (ruff)
+        run: uv run ruff check
+      - name: Típusellenőrzés (mypy)
+        run: uv run mypy src
+      - name: Tesztek (pytest)
+        # the browser test needs Node + Playwright; it is skipped here and run in its own job
+        run: uv run pytest -q -p no:cacheprovider --ignore=tests/test_ui_theme.py
+
+  browser:
+    name: Felület világos/sötét témában (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Telepítés
+        run: |
+          uv sync --locked --python 3.13
+          npm install --global playwright@1.63.0
+          npx --yes playwright@1.63.0 install --with-deps chromium
+      - name: Képernyőteszt minden oldalra, mindkét témában + hálózati ellenőrzés
+        env:
+          VITALMART_REQUIRE_BROWSER: "1"     # fail instead of skipping if Playwright is missing
+        run: uv run pytest -q -p no:cacheprovider tests/test_ui_theme.py -rs
+      - name: Képernyőképek (hiba esetén)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kepernyokepek
+          path: /tmp/pytest-of-*/pytest-*/test_every_page*/shots/*.png
+          if-no-files-found: ignore
+          retention-days: 7

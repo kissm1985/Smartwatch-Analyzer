@@ -1,16 +1,25 @@
 [project]
 name = "vitalmart"
-version = "0.1.0"
+version = "1.1.0"
 description = "Személyes okosóra-adatpiac és egészségügyi elemző alkalmazás (helyben futó)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "duckdb>=1.1",
+    "duckdb>=1.3",
+    "fitdecode>=0.10",
+    "jinja2>=3.1",
     "lxml>=5.2",
+    "matplotlib>=3.8",
+    "pandas>=2.2",
+    "plotly>=5.22",
     "pyarrow>=16",
     "pydantic>=2.7",
     "pyyaml>=6.0",
+    "reportlab>=4.1",
+    "scipy>=1.13",
+    "streamlit>=1.40",
     "tzdata>=2024.1",
+    "xlsxwriter>=3.2",
 ]
 
 [project.scripts]
@@ -24,6 +33,8 @@ dev = [
     "mypy>=1.10",
     "types-pyyaml",
     "lxml-stubs",
+    "openpyxl>=3.1.5",
+    "pypdf>=7.0.0",
 ]
 
 [build-system]
@@ -51,3 +62,6 @@ ignore_missing_imports = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
+# synthetic data generators: long literal records mirroring the real export layout
+"src/vitalmart/sample_data_garmin.py" = ["E501"]
+"src/vitalmart/report/render.py" = ["E501"]   # inline SVG path data

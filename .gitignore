@@ -16,3 +16,10 @@ __pycache__/
 .coverage
 htmlcov/
 dist/
+
+# Exportfájlok (egészségügyi adat)
+*.xlsx
+*.parquet
+
+# npm-indító (nincs npm-függőség, de biztos, ami biztos)
+node_modules/

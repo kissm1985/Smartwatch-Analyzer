@@ -4,12 +4,7 @@ INSERT INTO dim_activity_type
 SELECT DISTINCT
     'apple:' || w.activity_type, 'Apple', w.activity_type,
     coalesce(m.unified_type, 'other'),
-    CASE coalesce(m.unified_type, 'other')
-        WHEN 'running' THEN 'Futás' WHEN 'walking' THEN 'Gyaloglás'
-        WHEN 'cycling' THEN 'Kerékpározás' WHEN 'swimming' THEN 'Úszás'
-        WHEN 'strength' THEN 'Erősítés' WHEN 'hiit' THEN 'HIIT'
-        WHEN 'hiking' THEN 'Túrázás' WHEN 'yoga' THEN 'Jóga / mobilitás'
-        ELSE 'Egyéb' END,
+    unified_name_hu(coalesce(m.unified_type, 'other')),
     m.category
 FROM stg_apple_workout w
 LEFT JOIN map_apple_workout_type m ON m.hk_type = w.activity_type;
@@ -55,7 +50,7 @@ WITH w AS (
     FROM j ASOF LEFT JOIN tz_offset o ON j.start_utc >= o.valid_from_utc
 )
 SELECT
-    nk_hash, 'apple:' || coalesce(source_name, 'unknown'), 'apple:' || activity_type,
+    nk_hash, apple_source_key(source_name, device), 'apple:' || activity_type,
     CAST(strftime(start_utc + to_minutes(offset_min), '%Y%m%d') AS INTEGER),
     start_utc, end_utc, start_utc + to_minutes(offset_min), end_utc + to_minutes(offset_min),
     offset_min, duration_min,
@@ -82,6 +77,21 @@ FROM (
      AND m.ts_utc >= a2.end_utc - INTERVAL 5 MINUTE AND m.ts_utc <= a2.end_utc + INTERVAL 60 MINUTE
     WHERE a2.source_key LIKE 'apple:%' AND m.quality_flag = 'ok'
     GROUP BY a2.activity_id
+) x
+WHERE a.activity_id = x.activity_id;
+
+-- workouts without HR statistics (e.g. phone-recorded or newer export formats):
+-- derive avg/max/min from Apple heart-rate samples inside the workout window
+UPDATE fact_activity a SET hr_avg = x.hr_avg, hr_max = x.hr_max, hr_min = x.hr_min
+FROM (
+    SELECT a2.activity_id, avg(h.bpm) AS hr_avg, max(h.bpm) AS hr_max, min(h.bpm) AS hr_min
+    FROM fact_activity a2
+    JOIN fact_heart_rate_sample h
+      ON h.source_key LIKE 'apple:%' AND h.quality_flag = 'ok'
+     AND h.ts_utc >= a2.start_utc AND h.ts_utc <= a2.end_utc
+    WHERE a2.source_key LIKE 'apple:%' AND a2.hr_avg IS NULL
+    GROUP BY a2.activity_id
+    HAVING count(*) >= 3
 ) x
 WHERE a.activity_id = x.activity_id;
 
