@@ -11,13 +11,21 @@ import streamlit.components.v1 as components
 from vitalmart.export.service import export_report_pdf
 from vitalmart.i18n import t
 from vitalmart.report.engine import default_period, generate, list_snapshots, regenerate
+from vitalmart.report.render import with_theme
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, person_picker
+from vitalmart.ui.common import (
+    disclaimer,
+    empty_state,
+    get_cfg,
+    get_con,
+    page_title,
+    person_picker,
+)
 
 cfg = get_cfg()
 con = get_con(cfg)
 ss = st.session_state
-st.title(t("ui.nav.report"))
+page_title("report", t("ui.nav.report"))
 if not q.has_data(con):
     empty_state()
     st.stop()
@@ -60,7 +68,8 @@ if ss.get("rp_html"):
         c2.download_button(t("export.ui.report_pdf_download"), Path(ss["rp_pdf"]).read_bytes(),
                            mime="application/pdf", file_name=Path(ss["rp_pdf"]).name,
                            key="rp_pdf_download")
-    components.html(ss["rp_html"], height=1400, scrolling=True)
+    # the report follows the app theme (light / dark / system); the saved file is unchanged
+    components.html(with_theme(ss["rp_html"], cfg.ui.theme), height=1400, scrolling=True)
 
 with st.expander(t("report.ui.snapshots")):
     snaps = list_snapshots(con)

@@ -13,6 +13,22 @@ from vitalmart.datamart import db
 from vitalmart.i18n import set_language, t
 from vitalmart.ui import queries as q
 
+# One icon set (Material Symbols, bundled with Streamlit) for navigation and page titles.
+ICONS = {
+    "app": ":material/monitor_heart:", "overview": ":material/dashboard:",
+    "import": ":material/upload_file:", "quality": ":material/fact_check:",
+    "events": ":material/event_note:", "report": ":material/summarize:",
+    "explorer": ":material/query_stats:", "advanced": ":material/science:",
+    "views": ":material/space_dashboard:", "export": ":material/download:",
+    "sql": ":material/terminal:", "settings": ":material/settings:",
+    "about": ":material/info:",
+}
+
+
+def page_title(key: str, title: str) -> None:
+    """Page heading with the page's icon (same icon as in the navigation)."""
+    st.title(f"{ICONS[key]} {title}")
+
 
 def get_cfg() -> AppConfig:
     cfg = load_config()
@@ -73,8 +89,24 @@ def empty_state() -> None:
     with st.expander(t("ui.empty.garmin_title"), expanded=True):
         st.markdown(t("ui.empty.garmin_steps"))
     with contextlib.suppress(Exception):  # page links need the multipage app (main.py)
-        st.page_link("views/2_Import.py", label=t("ui.empty.goto_import"), icon="📥")
+        st.page_link("views/2_Import.py", label=t("ui.empty.goto_import"),
+                     icon=":material/upload_file:")
 
 
 def disclaimer() -> None:
-    st.caption("⚠️ " + t("app.disclaimer"))
+    st.caption(f":material/health_and_safety: {t('app.disclaimer')}")
+
+
+def reload_page() -> None:
+    """Reload the browser page once (a new theme is applied at session start)."""
+    import streamlit.components.v1 as components
+
+    components.html("<script>window.parent.location.reload()</script>", height=0)
+
+
+def sidebar_footer() -> None:
+    """Version + link to the About page at the bottom of the sidebar."""
+    from vitalmart import __version__
+
+    with st.sidebar:
+        st.caption(t("ui.version_footer", version=__version__))

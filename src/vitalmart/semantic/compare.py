@@ -18,6 +18,7 @@ from vitalmart.semantic.charts import HU_SEPARATORS
 from vitalmart.semantic.engine import run
 from vitalmart.semantic.model import SemanticModel
 from vitalmart.semantic.spec import AnalysisSpec
+from vitalmart.ui.theme import chart_color
 
 PRESETS = ("previous", "month", "year", "custom")
 
@@ -187,7 +188,7 @@ def bar_figure(c: Comparison) -> go.Figure:
                  facet_col="measure" if multi else None, facet_col_wrap=2,
                  labels={"value": "", x: c.dim_labels[0] if x == "d0" else "",
                          "period": "", "measure": ""},
-                 color_discrete_sequence=["#94a3b8", "#2563eb"])
+                 color_discrete_sequence=[chart_color("secondary"), chart_color("main")])
     if multi:
         fig.update_yaxes(matches=None, showticklabels=True)
         fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))
@@ -205,7 +206,8 @@ def overlay_figure(c: Comparison) -> go.Figure | None:
     fig = px.line(d, x="day", y="value", color="period", facet_row="measure" if multi else None,
                   labels={"day": t("compare.day_index"), "value": "", "period": "",
                           "measure": ""},
-                  color_discrete_sequence=["#94a3b8", "#2563eb"], markers=True)
+                  color_discrete_sequence=[chart_color("secondary"), chart_color("main")],
+                  markers=True)
     if multi:
         fig.update_yaxes(matches=None)
         fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))

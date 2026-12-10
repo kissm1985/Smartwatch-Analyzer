@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -14,8 +15,29 @@ from vitalmart.i18n import has, t
 from vitalmart.report.data import ReportData
 from vitalmart.report.rules import Catalog, Correlation, Finding, social_jetlag
 
-COLORS = {"main": "#2563eb", "soft": "#93c5fd", "band": "rgba(37,99,235,0.12)",
+COLORS = {"main": "#0d9488", "soft": "#5eead4", "band": "rgba(13,148,136,0.13)",
           "goal": "#16a34a", "warn": "#dc2626", "grey": "#6b7280"}
+
+
+@dataclass
+class Fact:
+    """One displayed metric: label + value, plus the explanation (what it means) and the
+    justification (how it was computed, from which data) filled in by the engine."""
+
+    key: str
+    label: str
+    value: str
+    metric: str | None = None          # data series the value comes from (for the basis)
+    what: str = ""
+    why: str = ""
+
+    def __iter__(self) -> Iterator[str]:     # backwards compatible: label, value = fact
+        yield self.label
+        yield self.value
+
+
+def fact(key: str, label: str, value: str, metric: str | None = None) -> Fact:
+    return Fact(key, label, value, metric)
 
 
 @dataclass
@@ -31,7 +53,8 @@ class Section:
     title: str
     available: bool = True
     reason: str = ""
-    facts: list[tuple[str, str]] = field(default_factory=list)
+    facts: list[Fact] = field(default_factory=list)
+    intro: str = ""
     paragraphs: list[str] = field(default_factory=list)
     charts: list[Chart] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
@@ -113,32 +136,37 @@ def sleep_section(d: ReportData, cat: Catalog, goal_h: float) -> Section:
     jet, _ = social_jetlag(d)
     weekend = s.index.day_of_week >= 5
     sec.facts = [
-        (t("report.f.nights"), f"{len(s)} / {d.period.days}"),
-        (t("report.f.sleep_mean"), fmt_hm(s.mean())),
-        (t("report.f.sleep_median_range"),
+        fact("nights", t("report.f.nights"), f"{len(s)} / {d.period.days}"),
+        fact("sleep_mean", t("report.f.sleep_mean"), fmt_hm(s.mean())),
+        fact("sleep_median_range", t("report.f.sleep_median_range"),
          f"{fmt_hm(s.median())} ({fmt_hm(s.quantile(0.1))} – {fmt_hm(s.quantile(0.9))})"),
-        (t("report.f.sleep_goal_share", h=fmt_num(min_h, 1 if min_h % 1 else 0)),
+        fact("sleep_goal_share",
+             t("report.f.sleep_goal_share", h=fmt_num(min_h, 1 if min_h % 1 else 0)),
          f"{fmt_num(100 * (s >= min_h * 60).mean(), 0)} %"),
-        (t("report.f.sleep_weekday_weekend"),
+        fact("sleep_weekday_weekend", t("report.f.sleep_weekday_weekend"),
          f"{fmt_hm(s[~weekend].mean())} / {fmt_hm(s[weekend].mean()) if weekend.any() else '–'}"),
-        (t("report.f.bedtime"), fmt_clock((d.series('bedtime_min').mean() / 60 + 12)
+        fact("bedtime", t("report.f.bedtime"), fmt_clock((d.series('bedtime_min').mean() / 60 + 12)
                                           if len(d.series('bedtime_min')) else None)),
-        (t("report.f.waketime"), fmt_clock(d.series('waketime_min').mean() / 60
+        fact("waketime", t("report.f.waketime"), fmt_clock(d.series('waketime_min').mean() / 60
                                            if len(d.series('waketime_min')) else None)),
-        (t("report.f.bedtime_std"), f"{fmt_num(bed_std.mean(), 0)} perc" if len(bed_std) else "–"),
-        (t("report.f.social_jetlag"), f"{fmt_signed(jet, 0)} perc" if jet is not None else "–"),
-        (t("report.f.sleep_debt7", h=fmt_num(goal_h, 1)),
+        fact("bedtime_std", t("report.f.bedtime_std"),
+             f"{fmt_num(bed_std.mean(), 0)} perc" if len(bed_std) else "–"),
+        fact("social_jetlag", t("report.f.social_jetlag"),
+             f"{fmt_signed(jet, 0)} perc" if jet is not None else "–"),
+        fact("sleep_debt7", t("report.f.sleep_debt7", h=fmt_num(goal_h, 1)),
          fmt_hm(debt.iloc[-1]) if len(debt) and debt.iloc[-1] > 0 else "0 ó 00 p"),
     ]
     eff = d.series("sleep_efficiency")
     if len(eff):
-        sec.facts.append((t("report.f.efficiency"), f"{fmt_num(eff.mean(), 0)} %"))
+        sec.facts.append(fact("efficiency", t("report.f.efficiency"),
+                              f"{fmt_num(eff.mean(), 0)} %"))
     awake = d.series("sleep_awake_min")
     if len(awake):
-        sec.facts.append((t("report.f.awake"), f"{fmt_num(awake.mean(), 0)} perc"))
+        sec.facts.append(fact("awake", t("report.f.awake"), f"{fmt_num(awake.mean(), 0)} perc"))
     prev = d.series("sleep_min", prev=True)
     if len(prev) >= need:
-        sec.facts.append((t("report.f.vs_prev"), f"{fmt_signed(s.mean() - prev.mean(), 0)} perc"))
+        sec.facts.append(fact("vs_prev", t("report.f.vs_prev"),
+                              f"{fmt_signed(s.mean() - prev.mean(), 0)} perc"))
     sec.charts.append(_trend_chart("sleep_duration", t("report.c.sleep_duration"), s / 60,
                                    unit="óra", stats=None, goal=min_h,
                                    goal_label=f"{fmt_num(min_h, 1)} óra"))
@@ -156,7 +184,7 @@ def sleep_section(d: ReportData, cat: Catalog, goal_h: float) -> Section:
         tot = both[["deep", "light", "rem"]].sum(axis=1)
         share = (both[["deep", "light", "rem"]].div(tot, axis=0) * 100).mean()
         src = d.daily_source.get("sleep_deep_min", "")
-        sec.facts.append((t("report.f.stages", source=src.split(":")[0].capitalize()),
+        sec.facts.append(fact("stages", t("report.f.stages", source=src.split(":")[0].capitalize()),
                           f"{fmt_num(share['deep'], 0)} / {fmt_num(share['light'], 0)} / "
                           f"{fmt_num(share['rem'], 0)} %"))
         sec.paragraphs.append(t("report.p.stage_note"))
@@ -213,17 +241,18 @@ def heart_section(d: ReportData, cat: Catalog) -> Section:
     if len(rhr) >= need:
         st = d.metric_stats("resting_hr")
         sec.facts += [
-            (t("report.f.rhr_mean"), f"{fmt_num(rhr.mean(), 1)} bpm"),
-            (t("report.f.rhr_range"), f"{fmt_num(rhr.min(), 0)} – {fmt_num(rhr.max(), 0)} bpm"),
+            fact("rhr_mean", t("report.f.rhr_mean"), f"{fmt_num(rhr.mean(), 1)} bpm"),
+            fact("rhr_range", t("report.f.rhr_range"),
+                 f"{fmt_num(rhr.min(), 0)} – {fmt_num(rhr.max(), 0)} bpm"),
         ]
         if len(st) and st["bl_mean"].notna().any():
-            sec.facts.append((t("report.f.rhr_baseline"),
+            sec.facts.append(fact("rhr_baseline", t("report.f.rhr_baseline"),
                               f"{fmt_num(st['bl_mean'].dropna().iloc[-1], 1)} bpm"))
-            sec.facts.append((t("report.f.outside_band"),
+            sec.facts.append(fact("outside_band", t("report.f.outside_band"),
                               f"{int(st['outside_band'].fillna(False).sum())} nap"))
         prev = d.series("resting_hr", prev=True)
         if len(prev) >= need:
-            sec.facts.append((t("report.f.vs_prev"),
+            sec.facts.append(fact("vs_prev", t("report.f.vs_prev"),
                               f"{fmt_signed(rhr.mean() - prev.mean(), 1)} bpm"))
         sec.charts.append(_trend_chart("rhr_trend", t("report.c.rhr"), rhr, unit="bpm", stats=st))
     for m in hrvs:
@@ -232,12 +261,13 @@ def heart_section(d: ReportData, cat: Catalog) -> Section:
             continue
         method = m.replace("hrv_", "").upper()
         st = d.metric_stats(m)
-        sec.facts.append((t("report.f.hrv_mean", method=method), f"{fmt_num(s.mean(), 0)} ms"))
+        sec.facts.append(fact("hrv_mean", t("report.f.hrv_mean", method=method),
+                              f"{fmt_num(s.mean(), 0)} ms", m))
         ln = d.metric_stats(f"ln_{m}")
         if len(ln) and ln["trend_7v28"].notna().any():
             last = ln["trend_7v28"].dropna().iloc[-1]
-            sec.facts.append((t("report.f.hrv_trend", method=method),
-                              f"{fmt_signed(100 * (np.exp(last) - 1), 0)} %"))
+            sec.facts.append(fact("hrv_trend", t("report.f.hrv_trend", method=method),
+                                  f"{fmt_signed(100 * (np.exp(last) - 1), 0)} %", m))
         sec.charts.append(_trend_chart("hrv_trend" if m == hrvs[0] else f"hrv_trend_{method}",
                                        t("report.c.hrv", method=method), s, unit="ms", stats=st))
     if len(hrvs) > 1:
@@ -246,10 +276,10 @@ def heart_section(d: ReportData, cat: Catalog) -> Section:
         sec.paragraphs.append(t("report.p.no_hrv"))
     rec = d.activities["hr_recovery_1min"].dropna() if len(d.activities) else pd.Series(dtype=float)
     if len(rec):
-        sec.facts.append((t("report.f.hr_recovery"),
+        sec.facts.append(fact("hr_recovery", t("report.f.hr_recovery"),
                           f"{fmt_num(rec.mean(), 0)} bpm (n = {len(rec)})"))
     if len(d.activities) and d.activities["hr_max"].notna().any():
-        sec.facts.append((t("report.f.workout_hr"),
+        sec.facts.append(fact("workout_hr", t("report.f.workout_hr"),
                           f"{fmt_num(d.activities['hr_avg'].mean(), 0)} / "
                           f"{fmt_num(d.activities['hr_max'].max(), 0)} bpm"))
     return sec
@@ -269,21 +299,23 @@ def stress_section(d: ReportData, cat: Catalog) -> Section:
     sec = Section("stress", title)
     high = d.series("stress_high_min")
     meas = d.series("stress_measured_min")
-    sec.facts = [(t("report.f.stress_mean"), fmt_num(s.mean(), 0)),
-                 (t("report.f.stress_range"), f"{fmt_num(s.min(), 0)} – {fmt_num(s.max(), 0)}")]
+    sec.facts = [fact("stress_mean", t("report.f.stress_mean"), fmt_num(s.mean(), 0)),
+                 fact("stress_range", t("report.f.stress_range"),
+                      f"{fmt_num(s.min(), 0)} – {fmt_num(s.max(), 0)}")]
     if len(high) and len(meas):
         j = pd.concat([high, meas], axis=1, keys=["h", "m"], sort=True).dropna()
         if len(j) and j["m"].sum():
-            sec.facts.append((t("report.f.stress_high_share"),
+            sec.facts.append(fact("stress_high_share", t("report.f.stress_high_share"),
                               f"{fmt_num(100 * j['h'].sum() / j['m'].sum(), 0)} %"))
     bb_s, bb_e = d.series("body_battery_sleep_start"), d.series("body_battery_sleep_end")
     if len(bb_s) and len(bb_e):
         ch = (bb_e - bb_s).dropna()
         if len(ch):
-            sec.facts.append((t("report.f.bb_night"), f"{fmt_signed(ch.mean(), 0)} pont"))
+            sec.facts.append(fact("bb_night", t("report.f.bb_night"),
+                                  f"{fmt_signed(ch.mean(), 0)} pont"))
     bbmax = d.series("body_battery_max")
     if len(bbmax):
-        sec.facts.append((t("report.f.bb_max"), fmt_num(bbmax.mean(), 0)))
+        sec.facts.append(fact("bb_max", t("report.f.bb_max"), fmt_num(bbmax.mean(), 0)))
     fig = _fig()
     fig.add_trace(go.Bar(x=_dates(s), y=_r(s.values), name="napi átlagos stressz",
                          marker_color=COLORS["soft"]))
@@ -314,11 +346,14 @@ def activity_section(d: ReportData, cat: Catalog) -> Section:
     lo, hi = cat.params["who_moderate_min_week"], cat.params["who_moderate_target_week"]
     if len(w):
         sec.facts += [
-            (t("report.f.who_mean"), f"{fmt_num(w['who_equiv_min'].mean(), 0)} perc / hét"),
-            (t("report.f.who_weeks_met", lo=fmt_num(lo)),
+            fact("who_mean", t("report.f.who_mean"),
+                 f"{fmt_num(w['who_equiv_min'].mean(), 0)} perc / hét"),
+            fact("who_weeks_met", t("report.f.who_weeks_met", lo=fmt_num(lo)),
              f"{int((w['who_equiv_min'] >= lo).sum())} / {len(w)} hét"),
-            (t("report.f.strength_days"), f"{fmt_num(w['strength_days'].mean(), 1)} nap / hét"),
-            (t("report.f.rest_days"), f"{fmt_num(w['rest_days'].mean(), 1)} nap / hét"),
+            fact("strength_days", t("report.f.strength_days"),
+                 f"{fmt_num(w['strength_days'].mean(), 1)} nap / hét"),
+            fact("rest_days", t("report.f.rest_days"),
+                 f"{fmt_num(w['rest_days'].mean(), 1)} nap / hét"),
         ]
         method = set(w["who_method"].dropna())
         if "exercise_as_moderate" in method:
@@ -334,10 +369,11 @@ def activity_section(d: ReportData, cat: Catalog) -> Section:
         fig.update_yaxes(title_text="perc / hét")
         sec.charts.append(Chart("who_weekly", t("report.c.who"), fig))
     if len(steps):
-        sec.facts.append((t("report.f.steps_mean"), f"{fmt_num(steps.mean(), 0)} lépés / nap"))
+        sec.facts.append(fact("steps_mean", t("report.f.steps_mean"),
+                              f"{fmt_num(steps.mean(), 0)} lépés / nap"))
         prev = d.series("steps", prev=True)
         if len(prev) >= need:
-            sec.facts.append((t("report.f.vs_prev"),
+            sec.facts.append(fact("vs_prev", t("report.f.vs_prev"),
                               f"{fmt_signed(100 * (steps.mean() / prev.mean() - 1), 0)} %"))
         sec.charts.append(_trend_chart("steps", t("report.c.steps"), steps, unit="lépés",
                                        stats=None))
@@ -349,11 +385,12 @@ def activity_section(d: ReportData, cat: Catalog) -> Section:
         sec.table_head = [t("report.t.type"), t("report.t.count"), t("report.t.minutes")]
         sec.table = [[str(k), str(int(r.n)), fmt_num(r.minutes, 0)] for k, r in by.iterrows()]
         weeks = max(d.period.days / 7, 1)
-        sec.facts.append((t("report.f.workouts_per_week"), fmt_num(len(acts) / weeks, 1)))
+        sec.facts.append(fact("workouts_per_week", t("report.f.workouts_per_week"),
+                              fmt_num(len(acts) / weeks, 1)))
         cats = acts.groupby("type_category")["duration_min"].sum()
         total = cats.sum()
         if total:
-            sec.facts.append((t("report.f.aerobic_share"),
+            sec.facts.append(fact("aerobic_share", t("report.f.aerobic_share"),
                               f"{fmt_num(100 * cats.get('aerobic', 0) / total, 0)} % / "
                               f"{fmt_num(100 * cats.get('anaerobic', 0) / total, 0)} %"))
     if len(d.zones) and d.zones["seconds"].sum() > 0:
@@ -365,7 +402,8 @@ def activity_section(d: ReportData, cat: Catalog) -> Section:
         profile = ("polarizált" if low >= 70 and high >= 10 and mid < 20 else
                    "küszöb-jellegű" if mid >= 35 else
                    "alacsony intenzitású" if low >= 80 else "vegyes")
-        sec.facts.append((t("report.f.zones"), f"{fmt_num(low, 0)} / {fmt_num(mid, 0)} / "
+        sec.facts.append(fact("zones", t("report.f.zones"),
+                              f"{fmt_num(low, 0)} / {fmt_num(mid, 0)} / "
                                                f"{fmt_num(high, 0)} % – {profile}"))
         fig = _fig(240)
         fig.add_trace(go.Bar(x=[ZONE_NAMES.get(int(i), str(i)) for i in share.index],
@@ -376,7 +414,7 @@ def activity_section(d: ReportData, cat: Catalog) -> Section:
         sec.charts.append(Chart("zones", t("report.c.zones"), fig))
     vo2 = d.series("vo2max")
     if len(vo2) >= 2:
-        sec.facts.append((t("report.f.vo2max"), f"{fmt_num(vo2.iloc[0], 0)} → "
+        sec.facts.append(fact("vo2max", t("report.f.vo2max"), f"{fmt_num(vo2.iloc[0], 0)} → "
                                                 f"{fmt_num(vo2.iloc[-1], 0)} mL/kg/perc"))
     ld = d.load
     if len(ld) and ld["acwr_valid"].any():
@@ -403,16 +441,17 @@ def respiration_section(d: ReportData, cat: Catalog) -> Section:
     sec = Section("respiration", title)
     fig = _fig(260)
     if len(spo2):
-        sec.facts.append((t("report.f.spo2_mean"), f"{fmt_num(spo2.mean(), 1)} %"))
+        sec.facts.append(fact("spo2_mean", t("report.f.spo2_mean"), f"{fmt_num(spo2.mean(), 1)} %"))
         fig.add_trace(go.Scatter(x=_dates(spo2), y=_r(spo2.values), mode="lines+markers",
                                  name="SpO₂ átlag", marker={"size": 4}))
     low = d.series("spo2_sleep_min")
     if len(low):
-        sec.facts.append((t("report.f.spo2_min"), f"{fmt_num(low.min(), 0)} %"))
+        sec.facts.append(fact("spo2_min", t("report.f.spo2_min"), f"{fmt_num(low.min(), 0)} %"))
         fig.add_trace(go.Scatter(x=_dates(low), y=_r(low.values), mode="markers",
                                  name="alvás alatti minimum", marker={"size": 4}))
     if len(rr):
-        sec.facts.append((t("report.f.resp_mean"), f"{fmt_num(rr.mean(), 1)} / perc"))
+        sec.facts.append(fact("resp_mean", t("report.f.resp_mean"),
+                              f"{fmt_num(rr.mean(), 1)} / perc"))
     fig.update_yaxes(title_text="%")
     if fig.data:
         sec.charts.append(Chart("spo2", t("report.c.spo2"), fig))
@@ -426,11 +465,12 @@ def body_section(d: ReportData, cat: Catalog) -> Section:
     if len(w) < 2:
         return Section("body", title, available=False, reason=t("report.no_body"))
     sec = Section("body", title)
-    sec.facts = [(t("report.f.weight"), f"{fmt_num(w.iloc[0], 1)} → {fmt_num(w.iloc[-1], 1)} kg "
+    sec.facts = [fact("weight", t("report.f.weight"),
+                      f"{fmt_num(w.iloc[0], 1)} → {fmt_num(w.iloc[-1], 1)} kg "
                                         f"({len(w)} mérés)")]
     fat = d.series("body_fat_pct")
     if len(fat) >= 2:
-        sec.facts.append((t("report.f.fat"),
+        sec.facts.append(fact("fat", t("report.f.fat"),
                           f"{fmt_num(fat.iloc[0], 1)} → {fmt_num(fat.iloc[-1], 1)} %"))
     fig = _fig(240)
     fig.add_trace(go.Scatter(x=_dates(w), y=_r(w.values), mode="lines+markers", name="testsúly"))

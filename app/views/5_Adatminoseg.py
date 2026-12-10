@@ -7,11 +7,11 @@ import streamlit as st
 
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import empty_state, get_cfg, get_con, person_picker
+from vitalmart.ui.common import empty_state, get_cfg, get_con, page_title, person_picker
 
 cfg = get_cfg()
 con = get_con(cfg)
-st.title(t("ui.quality.title"))
+page_title("quality", t("ui.quality.title"))
 if not q.has_data(con):
     empty_state()
     st.stop()

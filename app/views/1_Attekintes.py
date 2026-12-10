@@ -7,11 +7,19 @@ import streamlit as st
 
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, person_picker
+from vitalmart.ui import theme
+from vitalmart.ui.common import (
+    disclaimer,
+    empty_state,
+    get_cfg,
+    get_con,
+    page_title,
+    person_picker,
+)
 
 cfg = get_cfg()
 con = get_con(cfg)
-st.title(t("ui.overview.title"))
+page_title("overview", t("ui.overview.title"))
 
 if not q.has_data(con):
     empty_state()
@@ -64,7 +72,8 @@ for i, c in enumerate(cards):
             st.caption(t("ui.overview.hrv_note", method=c.note))
         if len(c.series) > 1:
             fig = go.Figure(go.Scatter(x=[d for d, _ in c.series], y=[v for _, v in c.series],
-                                       mode="lines", line={"width": 2},
+                                       mode="lines",
+                                       line={"width": 2, "color": theme.chart_color("main")},
                                        hovertemplate="%{x|%Y.%m.%d.}: %{y:.1f}<extra></extra>"))
             fig.update_layout(height=70, margin={"l": 0, "r": 0, "t": 0, "b": 0},
                               xaxis={"visible": False}, yaxis={"visible": False},

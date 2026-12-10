@@ -12,11 +12,11 @@ from vitalmart.i18n import t
 from vitalmart.importers.base import ImportFailure
 from vitalmart.importers.service import PERSON_RE, preview, run_import
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import get_cfg, get_con
+from vitalmart.ui.common import get_cfg, get_con, page_title
 
 cfg = get_cfg()
 con = get_con(cfg)
-st.title(t("ui.import.title"))
+page_title("import", t("ui.import.title"))
 st.caption(t("ui.import.intro"))
 st.caption("ℹ️ " + t("ui.import.lock_hint"))
 
@@ -42,7 +42,7 @@ options = [*sorted(set(people) | {cfg.default_person}), "__new__"]
 c1, c2 = st.columns(2)
 with c1:
     choice = st.selectbox(t("ui.import.person"), options, key="imp_person",
-                          format_func=lambda k: "➕ " + t("ui.import.person_new")
+                          format_func=lambda k: "+ " + t("ui.import.person_new")
                           if k == "__new__" else k, help=t("ui.import.person_help"))
     person = (st.text_input(t("ui.import.person_new"), key="imp_person_new").strip()
               if choice == "__new__" else choice)

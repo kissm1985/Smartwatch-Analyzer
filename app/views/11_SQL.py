@@ -7,12 +7,12 @@ import streamlit as st
 from vitalmart import sqlconsole as sc
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con
+from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
 
 cfg = get_cfg()
 con = get_con(cfg)
 ss = st.session_state
-st.title(t("ui.nav.sql"))
+page_title("sql", t("ui.nav.sql"))
 st.caption(t("sql.intro", rows=q.fmt_num(sc.MAX_ROWS), s=int(sc.TIMEOUT_S)))
 if not q.has_data(con):
     empty_state()

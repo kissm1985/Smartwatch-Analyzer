@@ -17,13 +17,13 @@ from vitalmart.semantic.model import load_model
 from vitalmart.semantic.spec import MAX_DIMENSIONS, MAX_MEASURES, AnalysisSpec, SpecError
 from vitalmart.semantic.sqlgen import distinct_values_query
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con
+from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
 
 cfg = get_cfg()
 con = get_con(cfg)
 model = load_model()
 ss = st.session_state
-st.title(t("explorer.title"))
+page_title("explorer", t("explorer.title"))
 st.caption(t("explorer.intro"))
 if not q.has_data(con):
     empty_state()
@@ -86,7 +86,8 @@ with st.expander(t("explorer.saved"), expanded=False):
     tag = st.selectbox(t("explorer.tag"), ["", *tags], key="ex_tag",
                        format_func=lambda x: x or t("explorer.all_tags"))
     items = store.list_analyses(con, tag or None)
-    labels = {a.analysis_id: (f"🔒 {a.name}" if a.is_builtin else a.name) for a in items}
+    labels = {a.analysis_id: (f"{a.name} · {t('explorer.builtin_mark')}" if a.is_builtin
+                          else a.name) for a in items}
     sel = st.selectbox(t("explorer.saved"), list(labels), format_func=lambda k: labels[k],
                        key="ex_saved_sel")
     c1, c2, c3 = st.columns(3)
@@ -250,7 +251,7 @@ with right:
     if res.downsampled_from:
         st.caption(t("explorer.info_downsampled", n=q.fmt_num(res.downsampled_from)))
     if chart in ("corr", "scatter", "bubble"):
-        st.caption("⚠️ " + t("explorer.corr_note"))
+        st.caption(":material/info: " + t("explorer.corr_note"))
 
     with st.expander(t("explorer.table"), expanded=chart == "table"):
         table = display_frame(res)

@@ -228,3 +228,98 @@ correlations:
   - {id: load_hrv,      x: training_load, y: "hrv_*",          lag: 1, label_hu: "Napi edzésterhelés → következő éjszaka HRV"}
   - {id: stress_sleep,  x: stress_avg,    y: sleep_efficiency, lag: 1, label_hu: "Napi stressz → következő éjszaka alváshatékonysága"}
   - {id: steps_sleep,   x: steps,         y: sleep_min,        lag: 1, label_hu: "Lépésszám → következő éjszaka alvásideje"}
+
+# ---------------------------------------------------------------------------------------------
+# Riport-magyarázatok (v1.1) – „Mit jelent?” és „Indoklás” minden mutatónál és megállapításnál.
+# FELÜLVIZSGÁLATRA SZORUL: ezek egészségügyi témájú, de kizárólag LEÍRÓ szövegek (nem diagnózis,
+# nem orvosi tanács). A szakmai felülvizsgálat állapota: lásd review_status fent.
+explanations:
+  review_note: "A magyarázó szövegek leíró jellegűek, szakmai (orvosi) felülvizsgálatra szorulnak; diagnózist nem adnak."
+
+  # olvasási útmutató (a riport elején)
+  guide:
+    intro: "A riport az órád adataiból, előre rögzített szabályok alapján készül. Minden mutatónál leírja, mit jelent, és miből számoltuk; minden megállapításnál azt is, miért kapta az adott minősítést."
+    severities:
+      positive: "Az érték a választott irányadó tartományon belül van, vagy kedvező irányba változott."
+      info: "Tájékoztató adat vagy változás – önmagában nem igényel teendőt."
+      attention: "Az érték egy előre rögzített küszöbön túl van vagy tartósan eltér a megszokottól – érdemes figyelni rá, esetleg életmód-szinten foglalkozni vele."
+      consult: "Az érték tartósan egy olyan tartományon kívül van, amelyről orvossal érdemes beszélni. Ez nem diagnózis: a mérés pontatlan is lehet."
+    confidence: "Bizonyosság: magas, ha az időszak napjainak legalább 80 %-ára van adat és legalább 28 érvényes nap; közepes, ha legalább 50 %-ra és legalább a minimális napszámra (alapból 14); egyébként alacsony – alacsony bizonyosságnál a megállapítás csak tájékoztató."
+    basis: "Összehasonlítási alap: a saját korábbi értékeid (személyes alapvonal: a megelőző 60 nap), az előző azonos hosszú időszak, vagy egy általános irányadó tartomány (forrással)."
+
+  # szakaszok bevezetője
+  sections:
+    sleep: "Az alvás hossza, időzítése és rendszeressége. Az óra mozgásból és pulzusból becsüli az alvást; a fázisok (mély, REM) becslése eszközönként eltér."
+    heart: "A nyugalmi pulzus és – ha az eszköz méri – az éjszakai szívfrekvencia-variabilitás (HRV) a szervezet terhelésének és regenerációjának gyakran használt jelzői. Mindkettőt a saját alapvonaladhoz mérjük."
+    stress: "A Garmin stresszpontszáma és a Body Battery a gyártó HRV-alapú algoritmusának eredménye; a lelki megterhelés mellett fizikai aktivitás és betegség is befolyásolja."
+    activity: "A mozgás mennyisége a WHO ajánlásához mérve (heti aktív percek, erősítő napok), lépésszám, edzések és pulzuszónák."
+    respiration: "Az éjszakai véroxigén-telítettség (SpO₂) és légzésszám csuklón mért, tájékoztató értékek; a riport ezekből nem von le orvosi következtetést."
+    body: "A testsúly és – ha van – a testzsír alakulása az időszak első és utolsó mérése között."
+    correlations: "Előre kiválasztott mutatópárok együttjárása (pl. edzésterhelés és a következő éjszaka alvása). Az együttjárás nem jelent ok-okozati összefüggést."
+    anomalies: "Kiugró napok (a megszokottól nagyon eltérő értékek) és adathiányos időszakok – ezek gyakran mérési okokra (pl. az óra nem volt viselve) vezethetők vissza."
+
+  # mutatók: metric = adatsor (az indoklás ebből számolja a napokat és a forrást);
+  #          what = mit jelent; calc = hogyan számoltuk
+  facts:
+    nights: {metric: sleep_min, what: "Hány éjszakáról van alvásadat az időszak napjaihoz képest.", calc: "A fő alvási szakaszok száma (alvásnap = az ébredés napja)."}
+    sleep_mean: {metric: sleep_min, what: "Az éjszakánként ténylegesen alvással töltött idő átlaga (az ébren töltött percek nélkül).", calc: "Az éjszakai alvásidők számtani átlaga."}
+    sleep_median_range: {metric: sleep_min, what: "A szokásos alvásidő és a jellemző ingadozás: az éjszakák fele rövidebb, fele hosszabb a mediánnál.", calc: "Medián, valamint a 10. és 90. percentilis az éjszakai alvásidőkből."}
+    sleep_goal_share: {metric: sleep_min, what: "Az éjszakák hány százalékában érte el az alvásidő az ajánlott minimumot.", calc: "Azoknak az éjszakáknak az aránya, ahol az alvásidő ≥ a küszöb (AASM/SRS: felnőtteknek legalább 7 óra)."}
+    sleep_weekday_weekend: {metric: sleep_min, what: "Az átlagos alvásidő munkanapokon és hétvégén – a nagy különbség rendszertelen alvásra utalhat.", calc: "Átlagos alvásidő az ébredés napja szerint hétköznapra és hétvégére bontva."}
+    bedtime: {metric: bedtime_min, what: "A lefekvés (elalvás) átlagos időpontja.", calc: "Az alvási szakaszok kezdetének átlaga (éjfél utáni időpontok helyesen kezelve)."}
+    waketime: {metric: waketime_min, what: "Az ébredés átlagos időpontja.", calc: "Az alvási szakaszok végének átlaga."}
+    bedtime_std: {metric: bedtime_min, what: "Mennyire ingadozik a lefekvés időpontja napról napra; a kisebb érték rendszeresebb alvásra utal.", calc: "A lefekvési időpont 7 napos gördülő szórásának átlaga percben."}
+    social_jetlag: {metric: sleep_min, what: "„Social jet lag”: mennyivel tolódik el az alvás közepe hétvégén a hétköznapokhoz képest.", calc: "A hétvégi és hétköznapi alvásközép (lefekvés és ébredés felezőpontja) különbsége percben."}
+    sleep_debt7: {metric: sleep_min, what: "Mennyi alvás hiányzott az utolsó 7 éjszakán a beállított alváscélhoz képest.", calc: "Az utolsó 7 éjszaka (cél − alvásidő) különbségeinek összege; a célnál hosszabb éjszakák csökkentik a hiányt."}
+    efficiency: {metric: sleep_efficiency, what: "Az ágyban töltött idő hány százalékában aludtál ténylegesen.", calc: "Alvásidő / ágyban töltött idő átlaga (az eszköz becslése)."}
+    awake: {metric: sleep_awake_min, what: "Mennyi időt töltöttél ébren az alvási szakasz alatt.", calc: "Az ébrenléti percek éjszakai átlaga (az eszköz becslése)."}
+    vs_prev: {what: "Mennyit változott a mutató átlaga az előző, azonos hosszú időszakhoz képest.", calc: "Az időszak átlaga mínusz az előző azonos hosszú időszak átlaga."}
+    stages: {metric: sleep_deep_min, what: "A mély, a könnyű (Apple-nél „core”) és a REM-alvás aránya – eszközfüggő becslés, eszközök között nem hasonlítható össze.", calc: "A fázisok percösszegeinek éjszakánkénti arányából számolt átlag."}
+    rhr_mean: {metric: resting_hr, what: "A nyugalmi pulzus átlaga. Az alacsonyabb érték gyakran jobb edzettséggel jár együtt; egyéni eltérések nagyok.", calc: "A gyártó által számolt napi nyugalmi pulzus átlaga."}
+    rhr_range: {metric: resting_hr, what: "A napi nyugalmi pulzus legkisebb és legnagyobb értéke az időszakban.", calc: "A napi értékek minimuma és maximuma."}
+    rhr_baseline: {metric: resting_hr, what: "A személyes alapvonal: a megszokott nyugalmi pulzusod, amelyhez a napi értékeket mérjük.", calc: "A megelőző 60 nap átlaga (legalább 28 érvényes napból), az aznapi érték nélkül."}
+    outside_band: {metric: resting_hr, what: "Hány napon tért el a nyugalmi pulzus feltűnően a megszokottól (az alapvonal sávján kívül).", calc: "Azok a napok, ahol az érték az alapvonal ± 1,5 szórás sávon kívül esik."}
+    hrv_mean: {what: "Az éjszakai szívfrekvencia-variabilitás (a szívverések közti idő ingadozása) átlaga a megjelölt módszerrel; nagy egyéni különbségek vannak, ezért a saját alapvonalhoz mérjük.", calc: "Az éjszakai HRV-értékek átlaga módszerenként (SDNN és RMSSD sosem keveredik)."}
+    hrv_trend: {what: "Az utolsó hét HRV-je a megelőző négy héthez képest – a tartós csökkenés gyakran nagyobb terheléssel vagy kevesebb pihenéssel jár együtt.", calc: "ln(HRV) 7 napos és 28 napos átlagának különbsége százalékban."}
+    hr_recovery: {metric: "@activities", what: "Mennyit csökken a pulzus az edzés vége után 1 perccel; a nagyobb visszaesés jobb regenerációs képességgel jár együtt.", calc: "Az edzések pulzus-visszaesés értékeinek átlaga (ha az eszköz méri)."}
+    workout_hr: {metric: "@activities", what: "Az edzések átlagos és legmagasabb pulzusa az időszakban.", calc: "Az edzésenkénti átlagpulzusok átlaga és a legmagasabb mért pulzus."}
+    stress_mean: {metric: stress_avg, what: "A Garmin napi átlagos stresszpontszáma (0–100); 0–25 pihenő, 26–50 alacsony, 51–75 közepes, 76–100 magas.", calc: "A napi átlagos stresszpontszámok átlaga (gyártói, HRV-alapú algoritmus)."}
+    stress_range: {metric: stress_avg, what: "A napi átlagos stressz legkisebb és legnagyobb értéke.", calc: "A napi átlagok minimuma és maximuma."}
+    stress_high_share: {metric: stress_avg, what: "A mért idő hány százalékában volt magas a stresszpontszám.", calc: "Magas stresszű percek / összes mért stresszperc."}
+    bb_night: {metric: body_battery_max, what: "Mennyit töltődött a Body Battery éjszaka – a nagyobb töltődés jobb pihenésre utalhat.", calc: "A Body Battery ébredéskori és lefekvéskori értékének különbsége, éjszakai átlag."}
+    bb_max: {metric: body_battery_max, what: "A Body Battery napi legmagasabb értéke (0–100) átlagosan.", calc: "A napi maximumok átlaga."}
+    who_mean: {metric: who_equiv_min, what: "Heti aktív percek a WHO ajánlásához mérve (felnőtteknek heti 150–300 mérsékelt-egyenértékes perc).", calc: "Hetente: mérsékelt percek + 2 × intenzív percek; ennek heti átlaga. Apple-nél az Edzés-gyűrű percei mérsékeltként számítanak."}
+    who_weeks_met: {metric: who_equiv_min, what: "Hány héten érte el az aktív percek száma a WHO alsó irányértékét.", calc: "Azoknak a teljes heteknek a száma, ahol a WHO-egyenértékes perc ≥ 150."}
+    strength_days: {metric: "@activities", what: "Hány napon volt erősítő edzés hetente (WHO: heti legalább 2 nap ajánlott).", calc: "Erősítő típusú edzéssel rendelkező napok heti átlaga."}
+    rest_days: {metric: "@activities", what: "Edzés nélküli napok heti átlaga.", calc: "A hét napjai közül azok, amelyeken nem volt rögzített edzés."}
+    steps_mean: {metric: steps, what: "Az átlagos napi lépésszám.", calc: "A napi lépésszámok átlaga az elsődleges forrásból (óra > telefon > alkalmazás)."}
+    workouts_per_week: {metric: "@activities", what: "Átlagosan hány rögzített edzés volt hetente.", calc: "Az edzések száma / az időszak hetei."}
+    aerobic_share: {metric: "@activities", what: "Az edzésidő hány százaléka volt aerob (állóképességi) és hány anaerob (nagy intenzitású) jellegű.", calc: "Az edzések időtartamának aránya az edzéstípus kategóriája (aerob / anaerob) szerint."}
+    zones: {metric: "@activities", what: "Az edzésidő megoszlása pulzuszónák szerint (alacsony / közepes / magas intenzitás).", calc: "A zónákban töltött idő aránya: ≤ 2. zóna / 3. zóna / ≥ 4. zóna (a profil maximális pulzusa alapján)."}
+    vo2max: {metric: vo2max, what: "A maximális oxigénfelvétel gyártói becslése – az állóképesség gyakran használt mutatója.", calc: "Az időszak első és utolsó becsült értéke."}
+    spo2_mean: {metric: spo2_avg, what: "Az átlagos véroxigén-telítettség; csuklón mérve, tájékoztató jellegű.", calc: "A napi átlagos SpO₂-értékek átlaga."}
+    spo2_min: {metric: spo2_avg, what: "A legalacsonyabb alvás alatti SpO₂-érték; egy-egy alacsony érték gyakran mozgás vagy a szíj helyzete miatti mérési hiba.", calc: "Az éjszakai minimumok közül a legkisebb."}
+    resp_mean: {metric: respiratory_rate_avg, what: "Az átlagos légzésszám percenként (alvás vagy nyugalom alatt).", calc: "A napi átlagos légzésszámok átlaga."}
+    weight: {metric: body_mass, what: "A testsúly az időszak első és utolsó mérésekor.", calc: "Első és utolsó mérés az időszakban (mérleg vagy kézi bevitel)."}
+    fat: {metric: body_fat_pct, what: "A testzsír-arány az első és utolsó méréskor (eszközbecslés).", calc: "Első és utolsó mérés az időszakban."}
+
+  # megállapítások indoklása: miért ez a minősítés (a {} mezők a paraméterek értékei)
+  rules:
+    sleep_short_share: "A szakmai ajánlás (AASM/SRS) szerint felnőtteknek rendszeresen legalább {sleep_min_hours} óra alvás javasolt; ha az éjszakák több mint {sleep_short_share_pct} %-ában ennél kevesebb az alvás, az „figyelmet érdemel”."
+    sleep_goal_good: "Az éjszakák legalább {sleep_good_share_pct} %-ában elérte az alvásidő az ajánlott {sleep_min_hours} órát – ezért kedvező."
+    sleep_irregular: "A lefekvési időpont {sleep_regularity_std_min} percnél nagyobb szórása rendszertelen alvási ritmusra utal; a rendszeres időzítést a szakirodalom a jobb alvásminőséggel köti össze."
+    social_jetlag: "Ha az alvás közepe hétvégén legalább {social_jetlag_min} perccel eltolódik, az a belső óra ismétlődő átállítását jelenti („social jet lag”)."
+    rhr_sustained_high: "A nyugalmi pulzus legalább {rhr_consecutive_days} egymást követő napon a személyes alapvonal sávja fölött volt (z ≥ {rhr_z_threshold}); ez gyakran nagyobb terheléssel, kevesebb alvással vagy betegséggel jár együtt."
+    rhr_high_abs: "A nyugalmi pulzus átlaga tartósan {rhr_high_bpm}/perc fölött volt, ami a felnőttekre vonatkozó szokásos tartományon (kb. 60–100/perc) kívül esik – ezért orvosi konzultáció megfontolandó. Ez nem diagnózis; a csuklós mérés pontatlan is lehet."
+    rhr_low_abs: "A nyugalmi pulzus átlaga {rhr_low_bpm}/perc alatt volt; edzett személyeknél ez gyakori, ezért tájékoztató."
+    rhr_improved: "A nyugalmi pulzus legalább {rhr_change_bpm}/perccel alacsonyabb lett az előző időszakhoz képest – kedvező irányú változás."
+    rhr_increased: "A nyugalmi pulzus legalább {rhr_change_bpm}/perccel magasabb lett az előző időszakhoz képest – tájékoztató változás."
+    hrv_sustained_low: "Az éjszakai HRV legalább {hrv_deviation_days} egymást követő éjszakán a saját alapvonal sávja alatt volt (z ≤ −{hrv_z_threshold}); ez gyakran nagyobb terheléssel vagy kevesebb regenerációval jár együtt."
+    who_below: "A heti aktív percek átlaga a WHO által felnőtteknek ajánlott heti {who_moderate_min_week} perc alatt maradt."
+    who_met: "A heti aktív percek átlaga elérte a WHO által ajánlott heti {who_moderate_min_week} percet – kedvező."
+    strength_below: "A WHO heti legalább {strength_days_week} nap izomerősítő mozgást ajánl; az időszakban ennél kevesebb volt."
+    acwr_high: "Az akut (7 napos) és a krónikus (28 napos) terhelés aránya legalább {acwr_high_days} napig {acwr_high} fölött volt – a hirtelen terhelésnövekedés jele lehet. A mutató módszertani közelítés, csak tájékoztató."
+    steps_change: "A napi lépésszám átlaga legalább {steps_change_pct} %-kal változott az előző időszakhoz képest – tájékoztató változás."
+    stress_high: "A Garmin napi átlagos stresszpontszáma {stress_high_mean} fölött volt (közepes vagy magas tartomány); ezt fizikai aktivitás, betegség és lelki megterhelés is okozhatja."
+    spo2_low_nights: "Legalább {spo2_low_nights} éjszakán {spo2_low_pct} % alá csökkent a csuklón mért SpO₂; a fogyasztói eszközök pontossága korlátozott, ezért csak tájékoztató."
+    weight_change: "A testsúly az első és az utolsó mérés között legalább {weight_change_kg} kg-mal változott – tájékoztató változás."

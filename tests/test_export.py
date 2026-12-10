@@ -85,7 +85,9 @@ def test_report_pdf_cover_toc_accents_pages_metadata(hh):
     # table of contents: section headings with page numbers + PDF outline (bookmarks)
     toc_page = reader.pages[1].extract_text()
     assert "Alvás" in toc_page and "Összefüggések" in toc_page
-    assert [o.title for o in reader.outline][:2] == ["Vezetői összegzés", "Alvás"]
+    assert [o.title for o in reader.outline][:4] == ["Hogyan olvasd ezt a riportot?",
+                                                     "Vezetői összegzés", "Fókuszterületek",
+                                                     "Alvás"]
     # embedded Unicode font, charts as images
     fonts = {f["/BaseFont"] for p in reader.pages
              for f in (p["/Resources"].get("/Font") or {}).values()}

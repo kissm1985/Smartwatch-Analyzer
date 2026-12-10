@@ -14,11 +14,12 @@ from vitalmart.i18n import t
 from vitalmart.settings import load_settings, rules_parameters, save_settings
 from vitalmart.transform.rebuild import rebuild
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import close_connection, get_cfg, get_con
+from vitalmart.ui import theme
+from vitalmart.ui.common import close_connection, get_cfg, get_con, page_title, reload_page
 
 cfg = get_cfg()
 con = get_con(cfg)
-st.title(t("ui.settings.title"))
+page_title("settings", t("ui.settings.title"))
 
 
 def _rebuild() -> None:
@@ -27,9 +28,23 @@ def _rebuild() -> None:
     st.success(t("ui.settings.rebuilt", seconds=q.fmt_num(secs, 1)))
 
 
-tab_g, tab_p, tab_s, tab_r, tab_d = st.tabs([
-    t("ui.settings.tab_general"), t("ui.settings.tab_people"), t("ui.settings.tab_sources"),
-    t("ui.settings.tab_rules"), t("ui.settings.tab_db")])
+tab_a, tab_g, tab_p, tab_s, tab_r, tab_d = st.tabs([
+    t("ui.settings.tab_appearance"), t("ui.settings.tab_general"), t("ui.settings.tab_people"),
+    t("ui.settings.tab_sources"), t("ui.settings.tab_rules"), t("ui.settings.tab_db")])
+
+# ---------------------------------------------------------------- appearance (theme)
+with tab_a:
+    st.caption(t("ui.settings.theme_help"))
+    mode = st.radio(t("ui.settings.theme"), list(theme.MODES), horizontal=True,
+                    index=list(theme.MODES).index(cfg.ui.theme), key="set_theme",
+                    format_func=lambda m: t(f"ui.settings.theme_{m}"))
+    if st.button(t("ui.settings.theme_save"), type="primary", key="save_theme"):
+        save_settings(cfg.data_path, {"ui": {"theme": mode}})
+        st.session_state["theme_reload"] = True
+        st.rerun()
+    if st.session_state.pop("theme_reload", False):
+        st.success(t("ui.settings.theme_saved"))
+        reload_page()
 
 # ---------------------------------------------------------------- general
 with tab_g, st.form("general"):

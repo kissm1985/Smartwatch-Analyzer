@@ -10,7 +10,7 @@ import streamlit as st
 from vitalmart.export import service, tabular
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con
+from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
 
 MIME = {"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "csv": "text/csv", "parquet": "application/vnd.apache.parquet",
@@ -20,7 +20,7 @@ LARGE_ROWS = 200_000
 cfg = get_cfg()
 con = get_con(cfg)
 ss = st.session_state
-st.title(t("ui.nav.export"))
+page_title("export", t("ui.nav.export"))
 st.caption(t("export.ui.intro"))
 if not q.has_data(con):
     empty_state()

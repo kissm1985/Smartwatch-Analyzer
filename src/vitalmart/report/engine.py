@@ -47,6 +47,8 @@ class Report:
     review_note: str
     disclaimer: str
     findings: list[Finding] = field(default_factory=list)
+    guide: dict[str, Any] = field(default_factory=dict)       # "Hogyan olvasd?" block
+    explain_note: str = ""                                    # review note of the texts
 
     @property
     def section_map(self) -> dict[str, sx.Section]:
@@ -103,6 +105,50 @@ def _methodology(d: rdata.ReportData, cfg: AppConfig, cat: Catalog) -> list[str]
     ]
 
 
+SECTION_METRIC = {"sleep": "sleep_min", "heart": "resting_hr", "activity": "steps",
+                  "stress": "stress_avg", "respiration": "spo2_avg", "body": "body_mass"}
+
+
+def _source_label(d: rdata.ReportData, source_key: str) -> str:
+    row = d.sources[d.sources["source_key"] == source_key] if len(d.sources) else d.sources
+    if not len(row):
+        return source_key
+    r = row.iloc[0]
+    return f"{r['source_name']} ({r['device_type']})"
+
+
+def data_basis(d: rdata.ReportData, metric: str | None) -> str:
+    """Which data a value comes from: number of valid days (or workouts) and the source."""
+    if not metric:
+        return ""
+    if metric == "@activities":
+        if not len(d.activities):
+            return ""
+        srcs = sorted({_source_label(d, k) for k in d.activities["source_key"].dropna()})
+        return t("report.basis_activities", n=len(d.activities), sources=", ".join(srcs))
+    s = d.series(metric)
+    if not len(s):
+        return ""
+    src = d.daily_source.get(metric)
+    return t("report.basis_days", n=len(s), days=d.period.days,
+             source=_source_label(d, src) if src else "–")
+
+
+def explain(sections: list[sx.Section], d: rdata.ReportData, cat: Catalog) -> None:
+    """Fill every fact's explanation ("Mit jelent?") and justification ("Indoklás") and the
+    section intros from rules.yaml → explanations (texts need professional review)."""
+    ex = cat.explanations
+    facts_ex = ex.get("facts") or {}
+    intros = ex.get("sections") or {}
+    for s in sections:
+        s.intro = intros.get(s.key, "")
+        for f in s.facts:
+            e = facts_ex.get(f.key) or {}
+            f.what = str(e.get("what", ""))
+            metric = f.metric or e.get("metric") or SECTION_METRIC.get(s.key)
+            f.why = " ".join(x for x in (str(e.get("calc", "")), data_basis(d, metric)) if x)
+
+
 def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: date, end: date,
           *, generated_at: datetime | None = None) -> Report:
     cat = load_catalog(cfg.config_dir, cfg.data_path)
@@ -134,6 +180,7 @@ def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: da
         if f.section in by_key and by_key[f.section].available:
             by_key[f.section].findings.append(f)
     findings = [f for f in findings if f.section in by_key and by_key[f.section].available]
+    explain(sections, d, cat)
 
     key_metrics = ["sleep_min", "resting_hr", "steps", *d.hrv_metrics(), "stress_avg"]
     days_with = d.daily.loc[pd.Timestamp(start):pd.Timestamp(end), [
@@ -157,7 +204,9 @@ def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: da
         params={k: cat.params[k] for k in sorted(cat.params)}, coverage_pct=coverage,
         sources=srcs, summary=findings[:8], changes=_changes(d, need), sections=sections,
         focus=focus, methodology=_methodology(d, cfg, cat), thresholds=thresholds,
-        review_note=review, disclaimer=t("app.disclaimer"), findings=findings)
+        review_note=review, disclaimer=t("app.disclaimer"), findings=findings,
+        guide=dict(cat.explanations.get("guide") or {}),
+        explain_note=str(cat.explanations.get("review_note", "")))
 
 
 # ---------------------------------------------------------------- snapshots / files

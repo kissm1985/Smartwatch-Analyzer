@@ -258,7 +258,7 @@ def to_markdown(diag: Diagnosis, path: Path | None = None) -> str:
              f"- eredmény: {'**rendben**' if diag.ok else '**HIBA**'}", "",
              "| Lépés | Állapot | Idő (s) |", "|---|---|---|"]
     for s in diag.stages:
-        lines.append(f"| {s.name} | {'✅' if s.ok else '❌'} | {s.seconds:.1f} |")
+        lines.append(f"| {s.name} | {'rendben' if s.ok else 'HIBA'} | {s.seconds:.1f} |")
     for s in diag.stages:
         lines += ["", f"## {s.name}"]
         if s.error:

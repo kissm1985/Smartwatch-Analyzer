@@ -180,13 +180,19 @@ def free_port(start: int, tries: int = 20) -> int:
     raise OSError(t("ui.no_free_port", start=start, end=start + tries - 1))
 
 
+def _raise_interrupt(_signum: int, _frame: object) -> None:
+    raise KeyboardInterrupt
+
+
 def cmd_ui(cfg: AppConfig, args: argparse.Namespace) -> int:
     """Start the Streamlit UI bound to 127.0.0.1 only (SPEC 10.1)."""
     import os
+    import signal
     import subprocess
     import threading
 
     from vitalmart.paths import PROJECT_ROOT
+    from vitalmart.ui import theme
 
     wanted = int(args.port or os.environ.get("VITALMART_PORT") or cfg.ui_port)
     port = free_port(wanted)
@@ -194,12 +200,17 @@ def cmd_ui(cfg: AppConfig, args: argparse.Namespace) -> int:
         print(t("ui.port_taken", wanted=wanted, port=port), flush=True)
     cmd = [sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "app" / "main.py"),
            "--server.address", "127.0.0.1", "--server.port", str(port),
-           "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+           "--server.headless", "true", "--browser.gatherUsageStats", "false",
+           *theme.launch_flags(cfg.ui.theme)]
     env = dict(os.environ, VITALMART_DATA_DIR=str(cfg.data_path))
     url = f"http://127.0.0.1:{port}/"
     print(t("ui.started", url=url), flush=True)
     if args.open:
         threading.Thread(target=_open_when_ready, args=(url,), daemon=True).start()
+    # SIGTERM → KeyboardInterrupt: subprocess.call then kills the Streamlit child, so no
+    # orphaned server keeps the database locked (Ctrl+C already reaches the whole group)
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, _raise_interrupt)
     try:
         return subprocess.call(cmd, cwd=PROJECT_ROOT, env=env)
     except KeyboardInterrupt:

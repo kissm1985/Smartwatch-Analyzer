@@ -13,13 +13,20 @@ from vitalmart.semantic import lag
 from vitalmart.semantic.model import load_model
 from vitalmart.semantic.spec import AnalysisSpec, SpecError
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, person_picker
+from vitalmart.ui.common import (
+    disclaimer,
+    empty_state,
+    get_cfg,
+    get_con,
+    page_title,
+    person_picker,
+)
 
 cfg = get_cfg()
 con = get_con(cfg)
 model = load_model()
 ss = st.session_state
-st.title(t("ui.nav.advanced"))
+page_title("advanced", t("ui.nav.advanced"))
 if not q.has_data(con):
     empty_state()
     st.stop()

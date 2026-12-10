@@ -14,7 +14,7 @@ import yaml
 
 SETTINGS_FILE = "settings.yaml"
 OVERRIDABLE = {"timezone", "language", "default_person", "sleep", "derived", "quality",
-               "database", "rules_parameters"}
+               "database", "rules_parameters", "ui"}
 
 
 def deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:

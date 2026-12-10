@@ -118,7 +118,7 @@ def test_settings_general_save_writes_overlay_and_rebuilds(data_dir, sample_zip)
     assert not at.exception, at.exception
     at.number_input(key="set_goal").set_value(8.0)
     at.radio(key="set_conv").set_value("start")
-    at.button[0].click().run()                     # form submit: save + recompute
+    next(b for b in at.button if b.label == "Mentés és újraszámolás").click().run()
     assert not at.exception, at.exception
     assert any("Újraszámolva" in s.value for s in at.success)
     stored = load_settings(data_dir)

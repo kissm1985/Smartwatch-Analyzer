@@ -1,0 +1,58 @@
+# VitalMart arculat (v1.1) – egyetlen forrás a felület és a HTML-riport színeihez.
+# JAVASLAT, a tulajdonos jóváhagyására vár: „teal” alapszín, semleges szürkék, rendszerbetűk
+# (nincs letöltött / CDN-ről töltött betűkészlet – SPEC 10.1).
+# A Streamlit-téma kulcsai: theme.<kulcs> (lásd streamlit config); a „report” blokk a riport CSS-e.
+
+font: "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
+code_font: "'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace"
+radius: "0.6rem"
+# az alkalmazás saját ábráinak színei (világos és sötét háttéren is olvashatók)
+chart:
+  main: "#14b8a6"
+  secondary: "#94a3b8"
+  highlight: "#f59e0b"
+  neutral: "#64748b"
+
+light:
+  primaryColor: "#0f766e"            # teal-700 – fehér háttéren 5,3:1 kontraszt
+  backgroundColor: "#f6f8fa"
+  secondaryBackgroundColor: "#eaeef2"
+  textColor: "#1f2937"
+  borderColor: "#d0d7de"
+  linkColor: "#0f766e"
+  sidebarBackgroundColor: "#ffffff"
+  chartCategoricalColors: ["#0f766e", "#6366f1", "#f59e0b", "#e11d48", "#0ea5e9", "#8b5cf6", "#65a30d", "#64748b"]
+  report:
+    bg: "#f6f8fa"
+    card: "#ffffff"
+    soft: "#eef2f5"
+    ink: "#1f2937"
+    muted: "#57606a"
+    line: "#d0d7de"
+    accent: "#0f766e"
+    info: "#2563eb"
+    attention: "#b45309"
+    consult: "#dc2626"
+    positive: "#15803d"
+
+dark:
+  primaryColor: "#0d9488"            # teal-600 – fehér gombfelirattal 3,7:1
+  backgroundColor: "#0f1419"
+  secondaryBackgroundColor: "#1b232c"
+  textColor: "#e6edf3"
+  borderColor: "#30363d"
+  linkColor: "#2dd4bf"
+  sidebarBackgroundColor: "#0b1015"
+  chartCategoricalColors: ["#2dd4bf", "#818cf8", "#fbbf24", "#fb7185", "#38bdf8", "#a78bfa", "#a3e635", "#94a3b8"]
+  report:
+    bg: "#0f1419"
+    card: "#161d25"
+    soft: "#1b232c"
+    ink: "#e6edf3"
+    muted: "#9da7b3"
+    line: "#30363d"
+    accent: "#2dd4bf"
+    info: "#60a5fa"
+    attention: "#fbbf24"
+    consult: "#f87171"
+    positive: "#4ade80"

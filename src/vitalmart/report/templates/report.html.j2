@@ -3,127 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>{{ t("report.title") }} – {{ rep.person_name }} – {{ period_text }}</title>
 <meta name="generator" content="VitalMart {{ app_version }}">
 <style>
-  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --soft:#f8fafc;
-          --info:#2563eb; --attention:#d97706; --consult:#dc2626; --positive:#16a34a; }
+  /* colours: config/theme.yaml → report (light / dark); dark follows the OS unless the app
+     sets data-theme on <html> */
+  :root {
+{% for k, v in light.items() %}    --{{ k }}: {{ v }};
+{% endfor %}    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+{% for k, v in dark.items() %}      --{{ k }}: {{ v }};
+{% endfor %}      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+{% for k, v in dark.items() %}    --{{ k }}: {{ v }};
+{% endfor %}    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  body { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; color: var(--ink);
-         background: var(--bg); margin: 0; line-height: 1.5; font-size: 14px; }
-  main { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
-  h1 { font-size: 30px; margin: 0 0 4px; }
-  h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 12px; border-top: 2px solid var(--line); }
-  h3 { font-size: 15px; margin: 18px 0 6px; color: var(--muted); font-weight: 600; }
+  body { font-family: {{ font | safe }}; color: var(--ink); background: var(--bg); margin: 0;
+         line-height: 1.55; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 64px; }
+  a { color: var(--accent); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 13px; margin: 18px 0 8px; color: var(--muted); font-weight: 600;
+       text-transform: uppercase; letter-spacing: .04em; }
+  .ic { flex: none; color: var(--accent); }
   .muted { color: var(--muted); }
-  .cover { padding: 24px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
-  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 8px 0; }
+  .small { font-size: 13px; }
+  .part { margin: 40px 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+          text-transform: uppercase; color: var(--accent); border-bottom: 2px solid var(--line);
+          padding-bottom: 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 20px 22px; margin: 14px 0; }
+  .hero { padding: 26px; }
+  .hero .sub { color: var(--muted); font-size: 16px; margin-bottom: 14px; }
+  .banner { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 10px 14px;
+            border-radius: 10px; background: var(--soft); border-left: 4px solid var(--consult);
+            font-size: 13.5px; }
+  .banner .ic { color: var(--consult); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 22px; margin: 0; }
   .kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .intro { color: var(--muted); margin: 8px 0 14px; }
+  /* facts: value + "Mit jelent?" + "Indoklás" */
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .fact { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+  .fact .label { font-size: 13px; color: var(--muted); }
+  .fact .value { font-size: 20px; font-weight: 650; margin: 2px 0 6px;
+                 font-variant-numeric: tabular-nums; }
+  .fact .exp { font-size: 12.5px; color: var(--muted); margin: 3px 0 0; }
+  .fact .exp b { color: var(--ink); font-weight: 600; }
   table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
-  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  .finding { border-left: 4px solid var(--info); background: var(--soft); padding: 8px 12px;
-             margin: 8px 0; border-radius: 0 6px 6px 0; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .finding { border-left: 4px solid var(--info); background: var(--soft); padding: 11px 14px;
+             margin: 10px 0; border-radius: 0 10px 10px 0; }
   .finding.attention { border-color: var(--attention); } .finding.consult { border-color: var(--consult); }
   .finding.positive { border-color: var(--positive); }
   .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-           letter-spacing: .03em; margin-right: 6px; }
-  .finding .meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
-  .na { padding: 10px 12px; background: var(--soft); border: 1px dashed var(--line); border-radius: 6px; }
-  .chart { margin: 12px 0 18px; page-break-inside: avoid; }
-  .chart h4 { margin: 0 0 2px; font-size: 13px; }
-  nav.toc ol { columns: 2; padding-left: 20px; }
-  .disclaimer { border: 2px solid var(--consult); padding: 12px 14px; border-radius: 8px; }
-  footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 8px; }
-  @media print { main { padding: 0; } h2 { page-break-after: avoid; } .chart, .finding { page-break-inside: avoid; } }
+           letter-spacing: .04em; margin-right: 8px; padding: 1px 8px; border-radius: 99px;
+           border: 1px solid currentColor; color: var(--info); }
+  .badge.attention { color: var(--attention); } .badge.consult { color: var(--consult); }
+  .badge.positive { color: var(--positive); }
+  .finding .why { margin-top: 6px; font-size: 13.5px; }
+  .finding .why b { font-weight: 600; }
+  .finding .meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .na { padding: 12px 14px; background: var(--soft); border: 1px dashed var(--line); border-radius: 10px; }
+  .chart { margin: 14px 0 6px; page-break-inside: avoid; }
+  .chart h4 { margin: 0 0 2px; font-size: 14px; }
+  .legend { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 10px 0; align-items: baseline; }
+  .legend .badge { justify-self: start; }
+  nav.toc ol { padding-left: 20px; margin: 6px 0; } nav.toc li { margin: 2px 0; }
+  nav.toc .grp { columns: 2; }
+  .disclaimer { border: 2px solid var(--consult); padding: 12px 14px; border-radius: 10px; }
+  footer { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 8px; }
+  /* Plotly in dark mode: text and grid follow the theme (backgrounds are transparent) */
+  :root[data-theme="dark"] .js-plotly-plot .main-svg text { fill: var(--ink) !important; }
+  :root[data-theme="dark"] .js-plotly-plot .gridlayer path,
+  :root[data-theme="dark"] .js-plotly-plot .zerolinelayer path { stroke: var(--line) !important; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .js-plotly-plot .main-svg text { fill: var(--ink) !important; }
+    :root:not([data-theme="light"]) .js-plotly-plot .gridlayer path,
+    :root:not([data-theme="light"]) .js-plotly-plot .zerolinelayer path { stroke: var(--line) !important; }
+  }
+  @media print { main { padding: 0; } .card { break-inside: auto; } .chart, .finding, .fact { break-inside: avoid; } }
 </style>
 {% if plotly_js %}<script type="text/javascript">{{ plotly_js | safe }}</script>{% endif %}
 </head>
 <body>
+{% macro finding_html(f, with_source=False) -%}
+<div class="finding {{ 'positive' if f.positive else f.severity }}">
+  <span class="badge {{ 'positive' if f.positive else f.severity }}">{{ finding_label(f) }}</span>{{ f.text }}
+  {% if f.why %}<div class="why"><b>{{ t("report.why") }}:</b> {{ f.why }}</div>{% endif %}
+  <div class="meta">{{ t("report.meta", basis=f.basis, confidence=f.confidence, n=f.n) }}{% if with_source and f.source %} · {{ t("report.source") }}: {{ f.source }}{% endif %}{% if f.chart_id and not with_source %} · <a href="#chart-{{ f.chart_id }}">{{ t("report.see_chart") }}</a>{% endif %}</div>
+</div>
+{%- endmacro %}
 <main>
 
-{# ---------------------------------------------------------------- 1. cover + summary #}
-<section class="cover" id="osszegzes">
+{# ================================================================ cover #}
+<section class="card hero" id="osszegzes">
   <h1>{{ t("report.title") }}</h1>
-  <div class="muted">{{ rep.person_name }} · {{ period_text }}</div>
+  <div class="sub">{{ rep.person_name }} · {{ period_text }}</div>
   <dl class="kv">
     <dt>{{ t("report.cover.compare") }}</dt><dd>{{ rep.cmp.start | date }} – {{ rep.cmp.end | date }}</dd>
     <dt>{{ t("report.cover.sources") }}</dt>
     <dd>{% for s in rep.sources %}{{ s.name }} ({{ s.vendor }}, {{ s.type }}){% if not loop.last %}; {% endif %}{% else %}–{% endfor %}</dd>
     <dt>{{ t("report.cover.coverage") }}</dt><dd>{{ rep.coverage_pct | num }} %</dd>
   </dl>
+  <div class="banner">{{ icon("disclaimer", 18) }}<div><strong>{{ t("report.not_medical") }}</strong> {{ rep.disclaimer }}</div></div>
 </section>
 
-<nav class="toc">
+<nav class="toc card">
   <h3>{{ t("report.toc") }}</h3>
   <ol>
-    <li><a href="#osszegzes">{{ t("report.section.summary") }}</a></li>
-    {% for s in rep.sections %}<li><a href="#{{ s.key }}">{{ s.title }}</a></li>{% endfor %}
-    <li><a href="#fokusz">{{ t("report.section.focus") }}</a></li>
-    <li><a href="#modszertan">{{ t("report.section.methodology") }}</a></li>
-    <li><a href="#nyilatkozat">{{ t("report.section.disclaimer") }}</a></li>
+    <li><a href="#resz-osszegzes">{{ t("report.part_summary") }}</a>
+      <ol><li><a href="#utmutato">{{ t("report.guide_title") }}</a></li>
+          <li><a href="#vezetoi">{{ t("report.section.summary") }}</a></li>
+          <li><a href="#fokusz">{{ t("report.section.focus") }}</a></li></ol></li>
+    <li><a href="#resz-reszletek">{{ t("report.part_details") }}</a>
+      <ol class="grp">{% for s in rep.sections %}<li><a href="#{{ s.key }}">{{ s.title }}</a>{% if not s.available %} <span class="muted small">({{ t("report.section_unavailable") | lower }})</span>{% endif %}</li>{% endfor %}</ol></li>
+    <li><a href="#resz-hatter">{{ t("report.part_background") }}</a>
+      <ol><li><a href="#modszertan">{{ t("report.section.methodology") }}</a></li>
+          <li><a href="#nyilatkozat">{{ t("report.section.disclaimer") }}</a></li></ol></li>
   </ol>
 </nav>
 
-<h2>{{ t("report.section.summary") }}</h2>
-{% if rep.summary %}
-  {% for f in rep.summary %}
-  <div class="finding {{ 'positive' if f.positive else f.severity }}">
-    <span class="badge">{{ finding_label(f) }}</span>{{ f.text }}
-    <div class="meta">{{ t("report.meta", basis=f.basis, confidence=f.confidence, n=f.n) }}{% if f.chart_id %} · <a href="#chart-{{ f.chart_id }}">{{ t("report.see_chart") }}</a>{% endif %}</div>
-  </div>
-  {% endfor %}
-{% else %}
-  <p class="na">{{ t("report.no_findings") }}</p>
-{% endif %}
-{% if rep.changes %}
-<h3>{{ t("report.changes") }}</h3>
-<table><thead><tr><th>{{ t("report.t.metric") }}</th><th>{{ t("report.t.current") }}</th><th>{{ t("report.t.previous") }}</th><th>{{ t("report.t.change") }}</th></tr></thead>
-<tbody>{% for r in rep.changes %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
-{% endif %}
+{# ================================================================ part I: summary #}
+<div class="part" id="resz-osszegzes">1 · {{ t("report.part_summary") }}</div>
 
-{# ---------------------------------------------------------------- 2–9. sections #}
-{% for s in rep.sections %}
-<h2 id="{{ s.key }}">{{ s.title }}</h2>
-{% if not s.available %}
-  <p class="na">{{ s.reason }}</p>
-{% else %}
-  {% if s.facts %}<dl class="kv">{% for k, v in s.facts %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endif %}
-  {% for f in s.findings %}
-  <div class="finding {{ 'positive' if f.positive else f.severity }}">
-    <span class="badge">{{ finding_label(f) }}</span>{{ f.text }}
-    <div class="meta">{{ t("report.meta", basis=f.basis, confidence=f.confidence, n=f.n) }}{% if f.source %} · {{ t("report.source") }}: {{ f.source }}{% endif %}</div>
+<section class="card" id="utmutato">
+  <h2>{{ icon("guide") }}{{ t("report.guide_title") }}</h2>
+  {% if rep.guide.intro %}<p class="intro">{{ rep.guide.intro }}</p>{% endif %}
+  <div class="legend">
+    {% for sev in ["positive", "info", "attention", "consult"] %}
+    <span class="badge {{ sev }}">{{ t("report.severity." ~ sev) }}</span><span>{{ (rep.guide.severities or {}).get(sev, "") }}</span>
+    {% endfor %}
   </div>
-  {% endfor %}
-  {% for p in s.paragraphs %}<p class="muted">{{ p }}</p>{% endfor %}
-  {% if s.table %}
-  <table><thead><tr>{% for h in s.table_head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
-  <tbody>{% for r in s.table %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  {% if rep.guide.confidence %}<p class="small muted">{{ rep.guide.confidence }}</p>{% endif %}
+  {% if rep.guide.basis %}<p class="small muted">{{ rep.guide.basis }}</p>{% endif %}
+</section>
+
+<section class="card" id="vezetoi">
+  <h2>{{ icon("summary") }}{{ t("report.section.summary") }}</h2>
+  {% if rep.summary %}
+    {% for f in rep.summary %}{{ finding_html(f) }}{% endfor %}
+  {% else %}
+    <p class="na">{{ t("report.no_findings") }}</p>
   {% endif %}
-  {% for c in s.charts %}
-  <div class="chart"><h4>{{ c.title }}</h4>{{ charts[c.chart_id] | safe }}</div>
-  {% endfor %}
-{% endif %}
+  {% if rep.changes %}
+  <h3>{{ t("report.changes") }}</h3>
+  <table><thead><tr><th>{{ t("report.t.metric") }}</th><th>{{ t("report.t.current") }}</th><th>{{ t("report.t.previous") }}</th><th>{{ t("report.t.change") }}</th></tr></thead>
+  <tbody>{% for r in rep.changes %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  {% endif %}
+</section>
+
+<section class="card" id="fokusz">
+  <h2>{{ icon("focus") }}{{ t("report.section.focus") }}</h2>
+  {% if rep.focus %}
+  <ul>{% for x in rep.focus %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p class="muted small">{{ t("report.p.focus_note") }}</p>
+  {% else %}<p class="na">{{ t("report.no_focus") }}</p>{% endif %}
+</section>
+
+{# ================================================================ part II: details #}
+<div class="part" id="resz-reszletek">2 · {{ t("report.part_details") }}</div>
+{% for s in rep.sections %}
+<section class="card" id="{{ s.key }}">
+  <h2>{{ icon(s.key) }}{{ s.title }}</h2>
+  {% if s.intro %}<p class="intro">{{ s.intro }}</p>{% endif %}
+  {% if not s.available %}
+    <p class="na"><strong>{{ t("report.section_unavailable") }}.</strong> {{ s.reason }}</p>
+  {% else %}
+    {% if s.facts %}
+    <div class="facts">
+      {% for f in s.facts %}
+      <div class="fact">
+        <div class="label">{{ f.label }}</div>
+        <div class="value">{{ f.value }}</div>
+        {% if f.what %}<p class="exp"><b>{{ t("report.what") }}</b> {{ f.what }}</p>{% endif %}
+        {% if f.why %}<p class="exp"><b>{{ t("report.why") }}:</b> {{ f.why }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if s.findings %}<h3>{{ t("report.findings") }}</h3>{% endif %}
+    {% for f in s.findings %}{{ finding_html(f, True) }}{% endfor %}
+    {% for p in s.paragraphs %}<p class="muted small">{{ p }}</p>{% endfor %}
+    {% if s.table %}
+    <table><thead><tr>{% for h in s.table_head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in s.table %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    {% endif %}
+    {% for c in s.charts %}
+    <div class="chart"><h4>{{ c.title }}</h4>{{ charts[c.chart_id] | safe }}</div>
+    {% endfor %}
+  {% endif %}
+</section>
 {% endfor %}
 
-{# ---------------------------------------------------------------- 10. focus #}
-<h2 id="fokusz">{{ t("report.section.focus") }}</h2>
-{% if rep.focus %}
-<ul>{% for x in rep.focus %}<li>{{ x }}</li>{% endfor %}</ul>
-<p class="muted">{{ t("report.p.focus_note") }}</p>
-{% else %}<p class="na">{{ t("report.no_focus") }}</p>{% endif %}
+{# ================================================================ part III: background #}
+<div class="part" id="resz-hatter">3 · {{ t("report.part_background") }}</div>
+<section class="card" id="modszertan">
+  <h2>{{ icon("methodology") }}{{ t("report.section.methodology") }}</h2>
+  {% for p in rep.methodology %}<p>{{ p }}</p>{% endfor %}
+  <p><strong>{{ rep.review_note }}</strong></p>
+  {% if rep.explain_note %}<p class="muted small">{{ rep.explain_note }}</p>{% endif %}
+  <h3>{{ t("report.thresholds") }}</h3>
+  <table><thead><tr><th>{{ t("report.t.parameter") }}</th><th>{{ t("report.t.value") }}</th></tr></thead>
+  <tbody>{% for r in rep.thresholds %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
+</section>
 
-{# ---------------------------------------------------------------- 11. methodology #}
-<h2 id="modszertan">{{ t("report.section.methodology") }}</h2>
-{% for p in rep.methodology %}<p>{{ p }}</p>{% endfor %}
-<p><strong>{{ rep.review_note }}</strong></p>
-<h3>{{ t("report.thresholds") }}</h3>
-<table><thead><tr><th>{{ t("report.t.parameter") }}</th><th>{{ t("report.t.value") }}</th></tr></thead>
-<tbody>{% for r in rep.thresholds %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
-
-{# ---------------------------------------------------------------- 12. disclaimer #}
-<h2 id="nyilatkozat">{{ t("report.section.disclaimer") }}</h2>
-<p class="disclaimer">{{ rep.disclaimer }}</p>
+<section class="card" id="nyilatkozat">
+  <h2>{{ icon("disclaimer") }}{{ t("report.section.disclaimer") }}</h2>
+  <p class="disclaimer"><strong>{{ t("report.not_medical") }}</strong> {{ rep.disclaimer }}</p>
+</section>
 
 <footer>
   {{ t("report.footer", generated=rep.generated_at | datetime, period=period_text, app=app_version,

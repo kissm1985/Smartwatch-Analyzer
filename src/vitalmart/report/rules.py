@@ -33,6 +33,7 @@ class Catalog:
     rules: list[dict[str, Any]]
     references: dict[str, str]
     correlations: list[dict[str, Any]]
+    explanations: dict[str, Any] = field(default_factory=dict)   # rules.yaml → explanations
 
     @property
     def version(self) -> int:
@@ -54,6 +55,7 @@ class Finding:
     chart_id: str | None
     source: str | None
     sort_key: tuple[int, int, str] = field(default=(9, 9, ""))
+    why: str = ""                 # justification of the rating (rules.yaml explanations)
 
 
 def load_catalog(config_dir: Path, data_path: Path | None = None) -> Catalog:
@@ -67,7 +69,8 @@ def load_catalog(config_dir: Path, data_path: Path | None = None) -> Catalog:
                 params[k] = float(v)
     meta = {k: raw.get(k) for k in ("reviewed_by", "reviewed_at", "review_status", "version")}
     return Catalog(meta, params, labels, list(raw.get("rules") or []),
-                   dict(raw.get("references") or {}), list(raw.get("correlations") or []))
+                   dict(raw.get("references") or {}), list(raw.get("correlations") or []),
+                   dict(raw.get("explanations") or {}))
 
 
 def confidence(n: int, period_days: int, *, min_days: int = 14) -> str:
@@ -121,7 +124,14 @@ def _finding(rule: dict[str, Any], ctx: _Ctx, *, value: float | None, n: int, ba
     conf = confidence(n, ctx.d.period.days, min_days=ctx.min_days)
     src = ctx.cat.references.get(rule.get("source", ""), rule.get("source"))
     return Finding(rule["id"], rule["section"], sev, pos, txt, focus, value, basis, conf, n,
-                   chart, src, (SEVERITY_ORDER.get(sev, 9), 0 if not pos else 1, rule["id"]))
+                   chart, src, (SEVERITY_ORDER.get(sev, 9), 0 if not pos else 1, rule["id"]),
+                   why=rule_why(ctx.cat, rule["id"]))
+
+
+def rule_why(cat: Catalog, rule_id: str) -> str:
+    """Why the finding got its rating – text from rules.yaml with the current parameters."""
+    text = (cat.explanations.get("rules") or {}).get(rule_id, "")
+    return text.format(**{k: _fmt(v) for k, v in cat.params.items()}) if text else ""
 
 
 CHART_FOR = {"sleep": "sleep_duration", "heart": "rhr_trend", "activity": "who_weekly",

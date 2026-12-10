@@ -84,6 +84,8 @@ def _styles() -> dict[str, ParagraphStyle]:
         "body": base,
         "muted": ParagraphStyle("muted", parent=base, textColor=MUTED, fontSize=8.5, leading=11.5),
         "small": ParagraphStyle("small", parent=base, fontSize=8, leading=10.5),
+        "explain": ParagraphStyle("explain", parent=base, fontSize=7.5, leading=9.6,
+                                  textColor=MUTED, spaceAfter=0),
         "cell": ParagraphStyle("cell", parent=base, fontSize=8, leading=10, spaceAfter=0),
         "cellh": ParagraphStyle("cellh", parent=base, fontName=FONT_BOLD, fontSize=7.5,
                                 leading=9.5, textColor=MUTED, spaceAfter=0),
@@ -230,13 +232,41 @@ def data_table(head: Sequence[str], rows: Sequence[Sequence[object]],
     return tbl
 
 
+def fact_table(facts: Sequence[Any], st: dict[str, ParagraphStyle],
+               key_width: float = 62 * mm) -> Table:
+    """Label | value, and under each a full-width "Mit jelent? … Indoklás: …" line."""
+    data: list[list[Any]] = []
+    style: list[tuple[Any, ...]] = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                    ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                                    ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                                    ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]
+    for f in facts:
+        label, value = f
+        data.append([p(label, st["cellh"]), p(value, st["cell"])])
+        what, why = getattr(f, "what", ""), getattr(f, "why", "")
+        if what or why:
+            parts = []
+            if what:
+                parts.append(f"<b>{escape(t('report.what'))}</b> {escape(what)}")
+            if why:
+                parts.append(f"<b>{escape(t('report.why'))}:</b> {escape(why)}")
+            data.append([Paragraph(" ".join(parts), st["explain"]), ""])
+            style.append(("SPAN", (0, len(data) - 1), (1, len(data) - 1)))
+        style.append(("LINEBELOW", (0, len(data) - 1), (-1, len(data) - 1), 0.4, LINE))
+    tbl = Table(data, colWidths=[key_width, FRAME_W - key_width], hAlign="LEFT")
+    tbl.setStyle(TableStyle(style))
+    return tbl
+
+
 def finding_box(label: str, text: str, meta: str, severity: str,
-                st: dict[str, ParagraphStyle]) -> Table:
+                st: dict[str, ParagraphStyle], why: str = "") -> Table:
     hexcolor = SEVERITY.get(severity, SEVERITY["info"])
     color = colors.HexColor(hexcolor)
     body = [Paragraph(f'<font name="{FONT_BOLD}" color="{hexcolor}">'
-                      f"{escape(label.upper())}</font>  {escape(text)}", st["body"]),
-            p(meta, st["muted"])]
+                      f"{escape(label.upper())}</font>  {escape(text)}", st["body"])]
+    if why:
+        body.append(Paragraph(f"<b>{escape(t('report.why'))}:</b> {escape(why)}", st["small"]))
+    body.append(p(meta, st["muted"]))
     tbl = Table([[body]], colWidths=[FRAME_W], hAlign="LEFT")
     tbl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), SOFT),
                              ("LINEBEFORE", (0, 0), (0, -1), 3, color),
@@ -285,7 +315,8 @@ def report_pdf(rep: Any) -> bytes:
 
     def finding(f: Any) -> Table:
         return finding_box(finding_label(f), f.text, meta(f),
-                           "positive" if f.positive else f.severity, st)
+                           "positive" if f.positive else f.severity, st,
+                           why=getattr(f, "why", ""))
 
     story: list[Flowable] = [Spacer(1, 30 * mm), p(t("report.title"), st["title"]),
                              p(f"{rep.person_name} · {period}", st["subtitle"])]
@@ -301,6 +332,18 @@ def report_pdf(rep: Any) -> bytes:
     story += [NextPageTemplate("body"), PageBreak(), p(t("report.toc"), st["h3"]), _toc(st),
               PageBreak()]
 
+    # part I: how to read + summary + focus
+    story.append(p(f"1 · {t('report.part_summary')}", st["h3"]))
+    story.append(p(t("report.guide_title"), st["h1"]))
+    guide = getattr(rep, "guide", {}) or {}
+    if guide.get("intro"):
+        story.append(p(guide["intro"], st["body"]))
+    sev_rows = [(t(f"report.severity.{k}"), (guide.get("severities") or {}).get(k, ""))
+                for k in ("positive", "info", "attention", "consult")]
+    story.append(kv_table(sev_rows, st, key_width=55 * mm))
+    for k in ("confidence", "basis"):
+        if guide.get(k):
+            story.append(p(guide[k], st["muted"]))
     story.append(p(t("report.section.summary"), st["h1"]))
     if rep.summary:
         story += [finding(f) for f in rep.summary]
@@ -312,13 +355,24 @@ def report_pdf(rep: Any) -> bytes:
                               t("report.t.previous"), t("report.t.change")], rep.changes, st,
                              [FRAME_W * 0.4, FRAME_W * 0.2, FRAME_W * 0.2, FRAME_W * 0.2])]
 
+    story += [CondPageBreak(50 * mm), p(t("report.section.focus"), st["h1"])]
+    if rep.focus:
+        story += [p(f"• {x}", st["body"]) for x in rep.focus]
+        story.append(p(t("report.p.focus_note"), st["muted"]))
+    else:
+        story.append(p(t("report.no_focus"), st["muted"]))
+
+    # part II: detailed results
+    story += [PageBreak(), p(f"2 · {t('report.part_details')}", st["h3"])]
     for s in rep.sections:
         story += [CondPageBreak(60 * mm), p(s.title, st["h1"])]
+        if getattr(s, "intro", ""):
+            story.append(p(s.intro, st["muted"]))
         if not s.available:
-            story.append(p(s.reason, st["muted"]))
+            story.append(p(f"{t('report.section_unavailable')}. {s.reason}", st["body"]))
             continue
         if s.facts:
-            story.append(kv_table(s.facts, st))
+            story.append(fact_table(s.facts, st))
             story.append(Spacer(1, 4))
         story += [finding(f) for f in s.findings]
         story += [p(x, st["muted"]) for x in s.paragraphs]
@@ -327,21 +381,18 @@ def report_pdf(rep: Any) -> bytes:
         for c in s.charts:
             story.append(KeepTogether([p(c.title, st["chart"]), chart_image(c.fig)]))
 
-    story += [CondPageBreak(50 * mm), p(t("report.section.focus"), st["h1"])]
-    if rep.focus:
-        story += [p(f"• {x}", st["body"]) for x in rep.focus]
-        story.append(p(t("report.p.focus_note"), st["muted"]))
-    else:
-        story.append(p(t("report.no_focus"), st["muted"]))
-
-    story += [CondPageBreak(60 * mm), p(t("report.section.methodology"), st["h1"])]
+    # part III: background
+    story += [PageBreak(), p(f"3 · {t('report.part_background')}", st["h3"]),
+              p(t("report.section.methodology"), st["h1"])]
     story += [p(x, st["body"]) for x in rep.methodology]
     story += [Paragraph(f"<b>{escape(rep.review_note)}</b>", st["body"]),
               p(t("report.thresholds"), st["h3"]),
               data_table([t("report.t.parameter"), t("report.t.value")], rep.thresholds, st,
                          [FRAME_W * 0.7, FRAME_W * 0.3])]
+    if getattr(rep, "explain_note", ""):
+        story.append(p(rep.explain_note, st["muted"]))
     story += [CondPageBreak(40 * mm), p(t("report.section.disclaimer"), st["h1"]),
-              note_box(rep.disclaimer, st)]
+              note_box(f"{t('report.not_medical')} {rep.disclaimer}", st)]
 
     return _build(story, title=f"{t('report.title')} – {rep.person_name} – {period}",
                   subject=t("export.pdf.subject_report", period=period), author=rep.person_name,

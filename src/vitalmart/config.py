@@ -53,6 +53,17 @@ class DatabaseConfig(BaseModel):
     threads: int | None = Field(None, ge=1)
 
 
+class UiConfig(BaseModel):
+    # light / dark / follow the operating system (Beállítások → Megjelenés)
+    theme: Literal["system", "light", "dark"] = "system"
+
+    @field_validator("theme", mode="before")
+    @classmethod
+    def _known_theme(cls, v: object) -> object:
+        # a hand-edited / outdated settings.yaml must never stop the app from starting
+        return v if v in ("system", "light", "dark") else "system"
+
+
 class AppConfig(BaseModel):
     data_dir: Path = Path("data")
     db_file: str = "vitalmart.duckdb"
@@ -69,6 +80,7 @@ class AppConfig(BaseModel):
     database: DatabaseConfig = Field(default_factory=lambda: DatabaseConfig.model_validate({}))
     derived: DerivedConfig = Field(default_factory=lambda: DerivedConfig.model_validate({}))
     quality: QualityConfig = Field(default_factory=lambda: QualityConfig.model_validate({}))
+    ui: UiConfig = Field(default_factory=lambda: UiConfig.model_validate({}))
     config_dir: Path = CONFIG_DIR
 
     model_config = {"populate_by_name": True}

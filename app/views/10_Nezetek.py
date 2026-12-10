@@ -11,13 +11,13 @@ from vitalmart.semantic.charts import build_figure
 from vitalmart.semantic.engine import display_frame
 from vitalmart.semantic.model import load_model
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con
+from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
 
 cfg = get_cfg()
 con = get_con(cfg)
 model = load_model()
 ss = st.session_state
-st.title(t("ui.nav.views"))
+page_title("views", t("ui.nav.views"))
 st.caption(t("views.intro"))
 if not q.has_data(con):
     empty_state()

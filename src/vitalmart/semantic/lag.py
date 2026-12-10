@@ -24,6 +24,7 @@ from vitalmart.semantic.charts import HU_SEPARATORS
 from vitalmart.semantic.engine import run
 from vitalmart.semantic.model import SemanticModel
 from vitalmart.semantic.spec import AnalysisSpec
+from vitalmart.ui.theme import chart_color
 
 MIN_N = 10
 Z95 = 1.959963984540054
@@ -136,7 +137,8 @@ def best_lag(profile: pd.DataFrame, method: str) -> int | None:
 def profile_figure(profile: pd.DataFrame, method: Literal["pearson", "spearman"],
                    selected: int | None = None) -> go.Figure:
     p = profile.dropna(subset=[method])
-    colors = ["#d97706" if k == selected else "#2563eb" for k in p["lag"]]
+    colors = [chart_color("highlight") if k == selected else chart_color("main")
+              for k in p["lag"]]
     fig = go.Figure(go.Bar(
         x=p["lag"], y=p[method], marker_color=colors, name="r",
         error_y={"type": "data", "symmetric": False,
@@ -144,7 +146,7 @@ def profile_figure(profile: pd.DataFrame, method: Literal["pearson", "spearman"]
                  "arrayminus": (p[method] - p[f"{method}_lo"]).round(4)},
         customdata=np.stack([p["n"], p[f"{method}_p"]], axis=-1),
         hovertemplate=t("lag.hover") + "<extra></extra>"))
-    fig.add_hline(y=0, line_color="#6b7280", line_width=1)
+    fig.add_hline(y=0, line_color=chart_color("neutral"), line_width=1)
     fig.update_layout(separators=HU_SEPARATORS, margin={"l": 10, "r": 10, "t": 40, "b": 10},
                       xaxis_title=t("lag.axis_lag"),
                       yaxis_title=t(f"lag.axis_{method}"), yaxis_range=[-1, 1],
@@ -157,7 +159,7 @@ def scatter_figure(x: pd.Series, y: pd.Series, lag: int, x_label: str, y_label: 
     j = pairs(x, y, lag)
     fig = go.Figure(go.Scatter(
         x=j["x"].round(4), y=j["y"].round(4), mode="markers", name=t("lag.days"),
-        marker={"color": "#2563eb", "size": 6, "opacity": 0.7},
+        marker={"color": chart_color("main"), "size": 6, "opacity": 0.7},
         text=[d.strftime("%Y.%m.%d.") for d in j.index],
         hovertemplate="%{text}<br>x = %{x}<br>y = %{y}<extra></extra>"))
     if len(j) >= 3 and j["x"].nunique() > 1:
@@ -165,7 +167,7 @@ def scatter_figure(x: pd.Series, y: pd.Series, lag: int, x_label: str, y_label: 
         xs = np.linspace(j["x"].min(), j["x"].max(), 30)
         fig.add_trace(go.Scatter(x=xs.round(4), y=(k * xs + b).round(4), mode="lines",
                                  name=t("lag.fit"), line={"dash": "dash",
-                                                                  "color": "#6b7280"}))
+                                                                  "color": chart_color("neutral")}))
     fig.update_layout(separators=HU_SEPARATORS, margin={"l": 10, "r": 10, "t": 40, "b": 10},
                       xaxis_title=x_label, yaxis_title=f"{y_label} ({when(lag)})")
     return fig

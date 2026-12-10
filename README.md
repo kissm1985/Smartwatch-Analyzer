@@ -10,8 +10,9 @@ külön kezelhetők (személy = elemzési dimenzió, nem felhasználói fiók). 
 
 > Ez az alkalmazás nem orvosi eszköz, és nem diagnosztizál (SPEC 7.6).
 
-Állapot: a SPEC 12. pontjának mind a tíz mérföldköve (M0–M9) elkészült; 201 automatikus teszt,
-96 %-os kódlefedettség, valós Apple-exporton végigtesztelve.
+Állapot: **1.1.0** (2026-12-10) – a SPEC mind a tíz mérföldköve (M0–M9) és az 1.1-es módosítás
+(új arculat, sötét mód, verziótörténet, magyarázó riport) elkészült; a változások listája a
+[`CHANGELOG.md`](CHANGELOG.md)-ben és az alkalmazás Névjegy oldalán.
 
 ## Gyors kezdés
 
@@ -70,8 +71,14 @@ uv run vitalmart ui            # vagy: uv run streamlit run app/main.py
 
 Megnyitás: <http://127.0.0.1:8610>. A felület **csak a helyi gépen** érhető el
 (`.streamlit/config.toml`: `address = "127.0.0.1"`, telemetria kikapcsolva; ha mégis más
-címre kötnéd, az alkalmazás nem indul el). Világos/sötét téma a rendszer szerint, a jobb felső
-menüben váltható.
+címre kötnéd, az alkalmazás nem indul el).
+
+**Megjelenés.** Egységes paletta és ikonkészlet (Material Symbols, a Streamlittel együtt települ,
+nincs letöltés). Téma: **Beállítások → Megjelenés → Rendszer szerint / Világos / Sötét**; a választás a
+`data/settings.yaml`-ba kerül (`ui.theme`), így újraindítás után is megmarad, és a beágyazott
+egészségügyi riport is ezt követi. A színek egyetlen fájlban vannak: `config/theme.yaml` (felület és
+riport, világos és sötét változat). Az oldalsáv alján a verziószám látszik, a **Névjegy** oldalon a
+verziótörténet.
 
 | Oldal | Tartalom |
 |---|---|
@@ -86,6 +93,7 @@ menüben váltható.
 | SQL-konzol | csak olvasható lekérdezések a csillagsémán, séma-böngészővel |
 | Egészségügyi riport | személy + időszak (30/90/180/365 nap vagy egyéni) → szabályalapú HTML-riport, letöltés HTML-ben és **PDF-ben**, korábbi riportok újragenerálása |
 | Export | nyers és származtatott táblák XLSX / CSV / Parquet formátumban (személy, időszak), **exporttörténet** letöltéssel, újragenerálással, törléssel |
+| Névjegy | verziószám, kiadás dátuma, adatvédelmi összefoglaló, verziótörténet (`CHANGELOG.md`) |
 
 A Beállításokban tett módosítások a `data/settings.yaml`-ba kerülnek (gitignore-olt), a
 `config/*.yaml` alapértékeit nem írják felül. A feltöltött fájl a betöltés után törlődik.
@@ -167,6 +175,16 @@ Garmin; Apple-nél indoklással kimarad) · aktivitás és edzés (WHO 150/300 p
 zónák, ACWR-közelítés) · légzés és SpO₂ (csak leíró) · testösszetétel · összefüggések (Spearman, n,
 p, erősség, „a korreláció nem ok-okozat”) · anomáliák · fókuszterületek (max. 5) · módszertan és
 korlátok (küszöbtáblával) · nyilatkozat.
+
+Tagolás (1.1): **1 · Összegzés** („Hogyan olvasd ezt a riportot?” – a minősítések, a bizonyossági
+szintek és az összehasonlítási alapok magyarázata; vezetői összegzés; fókuszterületek) ·
+**2 · Részletes eredmények** (szakaszonként rövid bevezető; minden mutató kártyán, alatta
+**„Mit jelent?”** és **„Indoklás”** – a számítás módja, az érvényes napok száma és az adatforrás;
+minden megállapításnál a minősítés indoklása a küszöbbel) · **3 · Háttér és módszertan**. A
+„Nem orvosi eszköz” figyelmeztetés a címoldalon és a végén is szerepel. A magyarázó szövegek a
+`config/rules.yaml` `explanations` blokkjában vannak, **szakmai felülvizsgálatra szorulóként**
+jelölve, és kizárólag leíró jellegűek. A HTML-riport sötét módban is olvasható (az operációs rendszer
+vagy az alkalmazás témáját követi); a PDF világos, nyomtatásra szánt.
 
 Minden megállapításnál: mért érték, összehasonlítási alap (küszöb / személyes alapvonal / előző
 időszak), **bizonyossági szint** (magas: ≥ 80 % lefedettség és ≥ 28 érték; közepes: ≥ 50 % és a minimum;
@@ -480,6 +498,12 @@ uv run ruff check && uv run mypy src
 uv run python tools/make_sample_data.py --out data/sample [--garmin] [--days 365]
 uv run python tools/benchmark.py --days 1700 --work /tmp/vm-bench    # ≈ 1 GB teljesítményteszt
 ```
+
+A `tests/test_ui_theme.py` böngészőben (Playwright, fej nélküli Chromium) végignézi mind a 12 oldalt
+világos és sötét témában: képernyőkép, háttér-fényesség, nincs fehér/fekete blokk (a beágyazott
+riportban sem), nincs hiba, és egyetlen kérés sem hagyja el a 127.0.0.1-et. Node.js és Playwright
+nélkül automatikusan kimarad. Új kiadásnál: verziószám a `pyproject.toml`-ban és a `package.json`-ban,
+új bejegyzés a `CHANGELOG.md` elejére (a tesztek ellenőrzik, hogy a három egyezik).
 
 Szabályok (részletesen a [`CLAUDE.md`](CLAUDE.md)-ben): valódi egészségügyi adat soha nem kerülhet a
 repóba, tesztbe vagy naplóba; orvosi küszöb és szöveg csak a `config/rules.yaml`-ban; mezőleképezés

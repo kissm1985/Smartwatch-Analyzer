@@ -9,12 +9,12 @@ import streamlit as st
 from vitalmart import events as ev
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
-from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con
+from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
 
 cfg = get_cfg()
 con = get_con(cfg)
 ss = st.session_state
-st.title(t("ui.nav.events"))
+page_title("events", t("ui.nav.events"))
 st.caption(t("events.intro"))
 if not q.has_data(con):
     empty_state()

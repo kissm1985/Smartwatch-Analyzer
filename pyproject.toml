@@ -1,6 +1,6 @@
 [project]
 name = "vitalmart"
-version = "0.1.0"
+version = "1.1.0"
 description = "Személyes okosóra-adatpiac és egészségügyi elemző alkalmazás (helyben futó)"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -64,3 +64,4 @@ ignore_missing_imports = true
 "tests/*" = ["E501"]
 # synthetic data generators: long literal records mirroring the real export layout
 "src/vitalmart/sample_data_garmin.py" = ["E501"]
+"src/vitalmart/report/render.py" = ["E501"]   # inline SVG path data
