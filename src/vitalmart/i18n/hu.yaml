@@ -448,6 +448,7 @@ explorer:
     name_required: "Adj nevet az elemzésnek."
     builtin_readonly: "A beépített elemzés nem módosítható / törölhető – duplikáld, és a másolatot szerkeszd."
 report:
+  ref_title: "Európai összehasonlítás"
   findings: "Megállapítások"
   basis_days: "Adat: {n} érvényes nap az időszak {days} napjából · forrás: {source}."
   basis_activities: "Adat: {n} rögzített edzés · forrás: {sources}."
@@ -495,6 +496,7 @@ report:
     consult: "orvosi konzultáció megfontolandó"
     positive: "kedvező"
   f:
+    bmi: "Testtömegindex (BMI, legutóbbi)"
     nights: "Éjszakák adattal"
     sleep_mean: "Átlagos alvásidő"
     sleep_median_range: "Medián (10–90. percentilis)"

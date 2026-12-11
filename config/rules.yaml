@@ -302,6 +302,31 @@ explanations:
     resp_mean: {metric: respiratory_rate_avg, what: "Az átlagos légzésszám percenként (alvás vagy nyugalom alatt).", calc: "A napi átlagos légzésszámok átlaga."}
     weight: {metric: body_mass, what: "A testsúly az időszak első és utolsó mérésekor.", calc: "Első és utolsó mérés az időszakban (mérleg vagy kézi bevitel)."}
     fat: {metric: body_fat_pct, what: "A testzsír-arány az első és utolsó méréskor (eszközbecslés).", calc: "Első és utolsó mérés az időszakban."}
+    bmi: {metric: bmi, what: "Testtömegindex: a testsúly és a testmagasság aránya (kg/m²). Népességi szinten használt mérőszám; az izomtömeget és a testalkatot nem veszi figyelembe.", calc: "Az időszak utolsó BMI-értéke (mérlegből, vagy a testsúlyból és a profilban megadott magasságból számolva)."}
+
+  # Európai összehasonlítás (v1.2) – a kártyák „Indoklás” sora alatt. Az adatok:
+  # config/reference_eu.yaml (Eurostat EHIS 2019, EU27; generálva: tools/fetch_eurostat_reference.py).
+  # FELÜLVIZSGÁLATRA SZORUL: népességi arányokat ír le, nem normát, célt vagy orvosi értékelést.
+  reference:
+    title: "Európai összehasonlítás"
+    group: "{sex}, {age}"
+    sex: {female: "nők", male: "férfiak"}
+    age_band: "{min}–{max} évesek"
+    age_open: "{min} évesek és idősebbek"
+    metrics:
+      who_mean: "Az azonos nemű és korú uniós felnőttek ({group}) {MN_GE150}%-a mozog szabadidejében legalább heti 150 percet, {MN_GE300}%-a legalább heti 300 percet; {MN0} % egyáltalán nem végez szabadidős aerob mozgást."
+      bmi: "Az azonos nemű és korú uniós felnőttek ({group}) {BMI18P5_24}%-ának BMI-je 18,5–24,9, {BMI_GE25}%-áé 25 vagy több (ebből {BMI_GE30} % 30 vagy több), {BMI_LT18P5}%-áé 18,5 alatti."
+    source: "Forrás: {publisher}, {survey}, {year} ({code}, {geo})."
+    caveat: "Tájékoztató viszonyítás a népességhez – nem norma vagy célérték, nem orvosi értékelés és nem diagnózis."
+    method:
+      who_mean: "A felmérés önbevalláson alapul, és csak a szabadidős aerob mozgást kérdezi; a kártya értéke az óra adataiból számolt WHO-egyenértékes perc (mérsékelt + 2 × intenzív), ezért a kettő nem pontosan ugyanazt méri."
+      bmi: "A felmérésben a testsúlyt és a magasságot a válaszadók maguk adták meg."
+    missing:
+      sex_missing: "Európai összehasonlítás nem érhető el: a profilban nincs megadva a nem (Beállítások → Személyek)."
+      sex_other: "Európai összehasonlítás nem érhető el: a felmérés csak nők és férfiak szerinti bontást közöl."
+      birth_missing: "Európai összehasonlítás nem érhető el: a profilban nincs megadva a születési év (Beállítások → Személyek)."
+      age_out: "Európai összehasonlítás nem érhető el: a felmérés 18 éves és idősebb felnőttekre vonatkozik."
+      no_data: "Európai összehasonlítás nem érhető el ehhez a korcsoporthoz."
 
   # megállapítások indoklása: miért ez a minősítés (a {} mezők a paraméterek értékei)
   rules:

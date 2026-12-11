@@ -1,0 +1,271 @@
+# GENERÁLT FÁJL – tools/fetch_eurostat_reference.py (ne szerkeszd kézzel).
+# Európai összehasonlító adatok a riportkártyákhoz: Eurostat EHIS 2019, EU27,
+# nem és korcsoport szerint (az azonos nemű és korú uniós felnőttek aránya, %).
+# A riport ezt a helyi fájlt olvassa; futás közben nincs hálózati kérés.
+version: 1
+geo: EU27_2020
+geo_label: Európai Unió, 27 tagállam
+retrieved: '2026-12-11'
+licence: '© Európai Unió, Eurostat – az adatok forrásmegjelöléssel szabadon felhasználhatók (CC BY 4.0).
+  Módosítás: egy tizedesre kerekítve, magyar címkékkel. Az Eurostat nem felel a felhasználásért.'
+sources:
+  hlth_ehis_pe2e:
+    title: Time spent on health-enhancing (non-work-related) aerobic physical activity by sex, age and
+      educational attainment level
+    publisher: Eurostat
+    survey: European Health Interview Survey (EHIS), 3. hullám
+    year: 2019
+    updated: 2024-01-03T23:00:00+0100
+    url: https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_pe2e/default/table
+  hlth_ehis_bm1e:
+    title: Body mass index (BMI) by sex, age and educational attainment level
+    publisher: Eurostat
+    survey: European Health Interview Survey (EHIS), 3. hullám
+    year: 2019
+    updated: 2024-01-03T23:00:00+0100
+    url: https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_bm1e/default/table
+metrics:
+  who_mean:
+    source: hlth_ehis_pe2e
+    kind: share
+    unit: '%'
+    categories:
+      MN_GE150: legalább heti 150 perc
+      MN_GE300: legalább heti 300 perc
+      MN0: nem végez szabadidős aerob mozgást
+    rows:
+    - sex: female
+      age_min: 18
+      age_max: 24
+      shares:
+        MN_GE150: 40.1
+        MN_GE300: 21.3
+        MN0: 37.5
+    - sex: female
+      age_min: 25
+      age_max: 34
+      shares:
+        MN_GE150: 33.4
+        MN_GE300: 16.5
+        MN0: 44.2
+    - sex: female
+      age_min: 35
+      age_max: 44
+      shares:
+        MN_GE150: 27.9
+        MN_GE300: 12.6
+        MN0: 47.5
+    - sex: female
+      age_min: 45
+      age_max: 54
+      shares:
+        MN_GE150: 29.4
+        MN_GE300: 14.2
+        MN0: 48.4
+    - sex: female
+      age_min: 55
+      age_max: 64
+      shares:
+        MN_GE150: 28.3
+        MN_GE300: 15.2
+        MN0: 51.0
+    - sex: female
+      age_min: 65
+      age_max: 74
+      shares:
+        MN_GE150: 24.6
+        MN_GE300: 14.6
+        MN0: 57.1
+    - sex: female
+      age_min: 75
+      age_max: null
+      shares:
+        MN_GE150: 12.9
+        MN_GE300: 7.2
+        MN0: 72.8
+    - sex: male
+      age_min: 18
+      age_max: 24
+      shares:
+        MN_GE150: 55.7
+        MN_GE300: 37.0
+        MN0: 25.7
+    - sex: male
+      age_min: 25
+      age_max: 34
+      shares:
+        MN_GE150: 45.6
+        MN_GE300: 27.5
+        MN0: 33.9
+    - sex: male
+      age_min: 35
+      age_max: 44
+      shares:
+        MN_GE150: 37.0
+        MN_GE300: 19.8
+        MN0: 41.3
+    - sex: male
+      age_min: 45
+      age_max: 54
+      shares:
+        MN_GE150: 34.0
+        MN_GE300: 18.9
+        MN0: 46.4
+    - sex: male
+      age_min: 55
+      age_max: 64
+      shares:
+        MN_GE150: 29.8
+        MN_GE300: 17.5
+        MN0: 51.2
+    - sex: male
+      age_min: 65
+      age_max: 74
+      shares:
+        MN_GE150: 30.4
+        MN_GE300: 20.3
+        MN0: 53.3
+    - sex: male
+      age_min: 75
+      age_max: null
+      shares:
+        MN_GE150: 22.3
+        MN_GE300: 14.2
+        MN0: 63.5
+  bmi:
+    source: hlth_ehis_bm1e
+    kind: share
+    unit: '%'
+    categories:
+      BMI_LT18P5: BMI 18,5 alatt
+      BMI18P5-24: BMI 18,5–24,9
+      BMI25-29: BMI 25–29,9
+      BMI_GE30: BMI 30 vagy felett
+      BMI_GE25: BMI 25 vagy felett
+    rows:
+    - sex: female
+      age_min: 18
+      age_max: 24
+      shares:
+        BMI_LT18P5: 10.1
+        BMI18P5-24: 68.5
+        BMI25-29: 15.1
+        BMI_GE30: 6.3
+        BMI_GE25: 21.4
+    - sex: female
+      age_min: 25
+      age_max: 34
+      shares:
+        BMI_LT18P5: 6.2
+        BMI18P5-24: 63.8
+        BMI25-29: 20.5
+        BMI_GE30: 9.4
+        BMI_GE25: 29.9
+    - sex: female
+      age_min: 35
+      age_max: 44
+      shares:
+        BMI_LT18P5: 3.8
+        BMI18P5-24: 56.7
+        BMI25-29: 26.0
+        BMI_GE30: 13.6
+        BMI_GE25: 39.5
+    - sex: female
+      age_min: 45
+      age_max: 54
+      shares:
+        BMI_LT18P5: 2.4
+        BMI18P5-24: 50.6
+        BMI25-29: 30.3
+        BMI_GE30: 16.7
+        BMI_GE25: 47.0
+    - sex: female
+      age_min: 55
+      age_max: 64
+      shares:
+        BMI_LT18P5: 2.3
+        BMI18P5-24: 42.2
+        BMI25-29: 33.4
+        BMI_GE30: 22.1
+        BMI_GE25: 55.5
+    - sex: female
+      age_min: 65
+      age_max: 74
+      shares:
+        BMI_LT18P5: 1.9
+        BMI18P5-24: 37.5
+        BMI25-29: 38.2
+        BMI_GE30: 22.4
+        BMI_GE25: 60.6
+    - sex: female
+      age_min: 75
+      age_max: null
+      shares:
+        BMI_LT18P5: 2.8
+        BMI18P5-24: 41.0
+        BMI25-29: 37.2
+        BMI_GE30: 19.0
+        BMI_GE25: 56.2
+    - sex: male
+      age_min: 18
+      age_max: 24
+      shares:
+        BMI_LT18P5: 4.1
+        BMI18P5-24: 67.5
+        BMI25-29: 22.8
+        BMI_GE30: 5.6
+        BMI_GE25: 28.4
+    - sex: male
+      age_min: 25
+      age_max: 34
+      shares:
+        BMI_LT18P5: 1.1
+        BMI18P5-24: 50.2
+        BMI25-29: 37.0
+        BMI_GE30: 11.6
+        BMI_GE25: 48.7
+    - sex: male
+      age_min: 35
+      age_max: 44
+      shares:
+        BMI_LT18P5: 0.7
+        BMI18P5-24: 39.4
+        BMI25-29: 43.8
+        BMI_GE30: 16.0
+        BMI_GE25: 59.9
+    - sex: male
+      age_min: 45
+      age_max: 54
+      shares:
+        BMI_LT18P5: 0.5
+        BMI18P5-24: 32.1
+        BMI25-29: 47.6
+        BMI_GE30: 19.8
+        BMI_GE25: 67.4
+    - sex: male
+      age_min: 55
+      age_max: 64
+      shares:
+        BMI_LT18P5: 0.7
+        BMI18P5-24: 29.0
+        BMI25-29: 47.8
+        BMI_GE30: 22.4
+        BMI_GE25: 70.3
+    - sex: male
+      age_min: 65
+      age_max: 74
+      shares:
+        BMI_LT18P5: 0.6
+        BMI18P5-24: 27.7
+        BMI25-29: 49.5
+        BMI_GE30: 22.3
+        BMI_GE25: 71.7
+    - sex: male
+      age_min: 75
+      age_max: null
+      shares:
+        BMI_LT18P5: 0.7
+        BMI18P5-24: 35.5
+        BMI25-29: 48.9
+        BMI_GE30: 14.9
+        BMI_GE25: 63.8

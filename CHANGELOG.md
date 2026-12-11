@@ -5,6 +5,23 @@ A VitalMart minden kiadása itt szerepel, a legújabb van elöl. A formátum a
 [szemantikus](https://semver.org/lang/hu/) (FŐ.MELLÉK.JAVÍTÓ). Az alkalmazás a Névjegy oldalon
 ugyanezt a listát mutatja; a verziószám forrása a `pyproject.toml`.
 
+## [1.2.0] – 2026-12-11 – Európai összehasonlítás a riportkártyákon
+
+### Új
+- „Európai összehasonlítás” sor a riport kártyáin, a „Mit jelent?” és az „Indoklás” alatt: az
+  azonos nemű és korú uniós felnőttek aránya a hivatalos Eurostat-felmérés (EHIS 2019, EU27)
+  kategóriáiban, forrással és évszámmal. Érintett kártyák: heti aktív percek és testtömegindex.
+- Új kártya: testtömegindex (BMI, legutóbbi) a Testösszetétel szakaszban.
+- A nem és a születési év a személy profiljából (Beállítások → Személyek) jön; ha hiányzik, ha a
+  nem „egyéb”, vagy ha a személy 18 év alatti, szám helyett rövid indoklás jelenik meg.
+- Az adatok helyi fájlban vannak (`config/reference_eu.yaml`); a fejlesztői eszköz
+  (`tools/fetch_eurostat_reference.py`) frissíti őket. Futás közben nincs hálózati kérés.
+
+### Döntés
+- A specifikáció „átlagot” kért; hivatalos, összeurópai, nem és kor szerinti átlag ezekre a
+  mérőszámokra nem létezik, ezért a tulajdonos döntése alapján az Eurostat-arányok jelennek meg
+  (2026-12-11). A többi kártyához nincs összehasonlítható referencia, ott a sor nem jelenik meg.
+
 ## [1.1.0] – 2026-12-10 – Új arculat, sötét mód, magyarázó riport
 
 ### Új
