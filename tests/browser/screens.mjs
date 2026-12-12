@@ -104,6 +104,7 @@ const contrastScan = () => {
       check(el, fg, text);
       continue;
     }
+    if (el.closest('button:disabled, [disabled], [aria-disabled="true"]')) continue;  // WCAG 1.4.3: inactive controls are exempt
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     if (!own || !visible(el)) continue;
     if (el.closest('[aria-hidden="true"]') || getComputedStyle(el).fontFamily.includes('Material Symbols')) continue;  // icon ligatures

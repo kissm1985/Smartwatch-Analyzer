@@ -41,6 +41,7 @@ light:
 dark:
   primaryColor: "#14b8a6"            # teal-500 (v1.3) – sötét gombfelirattal és sötét háttéren 7,4:1
   primaryTextColor: "#0f1419"        # v1.3: felirat a teal gombokon / címkéken (a Streamlit fehéret adna: 2,5:1)
+  primaryHoverColor: "#2dd4bf"       # v1.3: gomb rámutatáskor / lenyomva – a sötét felirattal 9,9:1
   codeBackgroundColor: "#0f1419"     # v1.3: kódblokk – a Streamlit kék kulcsszavai így 4,75:1
   backgroundColor: "#0f1419"
   secondaryBackgroundColor: "#1b232c"

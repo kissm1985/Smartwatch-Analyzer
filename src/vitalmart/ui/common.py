@@ -115,6 +115,7 @@ def sidebar_footer() -> None:
 def plotly_chart(fig, *, container=None, **kwargs) -> None:  # type: ignore[no-untyped-def]
     """Every Plotly chart of the app goes through here (v1.3): text colours that stay
     readable in light and dark mode (ui.theme.style_figure)."""
-    from vitalmart.ui.theme import style_figure
+    from vitalmart.ui.theme import chart_variant, style_figure
 
-    (container or st).plotly_chart(style_figure(fig), **kwargs)
+    variant = chart_variant(get_cfg().ui.theme)
+    (container or st).plotly_chart(style_figure(fig, variant), **kwargs)

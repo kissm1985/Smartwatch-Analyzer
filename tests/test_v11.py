@@ -115,6 +115,8 @@ def test_palette_contrast_wcag(variant):
     # v1.3: WCAG 2.1 AA (4.5:1) for every text, also the labels on teal buttons / chips
     label = pal.get("primaryTextColor", "#ffffff")
     assert _contrast(pal["primaryColor"], label) >= 4.5
+    if pal.get("primaryHoverColor"):
+        assert _contrast(pal["primaryHoverColor"], label) >= 4.5
     assert _contrast(pal["primaryColor"], pal["backgroundColor"]) >= 4.5   # teal as text
     assert _contrast(pal["primaryColor"], pal["sidebarBackgroundColor"]) >= 4.5
     assert _contrast(rep["ink"], rep["card"]) >= 7
@@ -292,12 +294,26 @@ def test_no_outgoing_network_during_report_and_export(hh, monkeypatch):
 # ---------------------------------------------------------------- v1.3 contrast helpers
 
 def test_primary_label_css_follows_the_mode():
-    assert theme.primary_text_css("light") == ""                     # Streamlit's white
+    light = theme.primary_text_css("light")
+    assert "stBaseButton-primary" not in light                       # Streamlit's white
+    assert "code .token.keyword" in light
     dark = theme.primary_text_css("dark")
-    assert "stBaseButton-primary" in dark and "data-baseweb=\"tag\"" in dark
+    assert "code .token" not in dark
+    assert "stBaseButton-primary" in dark and "[data-tag]" in dark and ":hover" in dark
     assert theme.load_palette()["dark"]["primaryTextColor"] in dark and "@media" not in dark
     system = theme.primary_text_css("system")
-    assert "@media (prefers-color-scheme: dark)" in system and "light)" not in system
+    assert "@media (prefers-color-scheme: dark)" in system
+    assert "@media (prefers-color-scheme: light) { code .token" in system
+
+
+def test_code_token_colours_are_readable_in_light_mode():
+    pal = theme.load_palette()["light"]
+    colours = theme.code_token_colours("light")
+    assert {"keyword", "string", "number", "operator", "punctuation", "comment"} <= set(colours)
+    for cls, colour in colours.items():
+        for bg in (pal["backgroundColor"], "#f0f3f6", "#ffffff"):   # page, code block, card
+            assert _contrast(colour, bg) >= 4.5, (cls, colour, bg)
+    assert theme.code_token_colours("dark") == {}
 
 
 def test_code_background_only_in_dark():
@@ -313,6 +329,7 @@ def test_chart_text_uses_readable_palette_colours(variant):
     fig = go.Figure(go.Scatter(x=[1, 2], y=[3, 4]))
     fig.add_trace(go.Heatmap(z=[[1, 2]], xaxis="x", yaxis="y"))
     theme.style_figure(fig, variant)
+    assert fig.layout.coloraxis.colorbar.tickfont.color == theme.report_tokens(variant)["muted"]
     tok = theme.report_tokens(variant)
     bg = theme.load_palette()[variant]["backgroundColor"]
     assert fig.layout.font.color == tok["ink"]
