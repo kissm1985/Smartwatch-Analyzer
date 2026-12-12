@@ -244,12 +244,16 @@ def fact_table(facts: Sequence[Any], st: dict[str, ParagraphStyle],
         label, value = f
         data.append([p(label, st["cellh"]), p(value, st["cell"])])
         what, why = getattr(f, "what", ""), getattr(f, "why", "")
-        if what or why:
+        if what or why or getattr(f, "ref", None) is not None:
             parts = []
             if what:
                 parts.append(f"<b>{escape(t('report.what'))}</b> {escape(what)}")
             if why:
                 parts.append(f"<b>{escape(t('report.why'))}:</b> {escape(why)}")
+            ref = getattr(f, "ref", None)
+            if ref is not None:
+                body = (f"{ref.text} {ref.source} {ref.caveat}" if ref.text else ref.missing)
+                parts.append(f"<br/><b>{escape(t('report.ref_title'))}:</b> {escape(body)}")
             data.append([Paragraph(" ".join(parts), st["explain"]), ""])
             style.append(("SPAN", (0, len(data) - 1), (1, len(data) - 1)))
         style.append(("LINEBELOW", (0, len(data) - 1), (-1, len(data) - 1), 0.4, LINE))

@@ -17,6 +17,7 @@ from vitalmart.config import AppConfig
 from vitalmart.fmt import fmt_date, fmt_num, fmt_signed
 from vitalmart.i18n import t
 from vitalmart.report import data as rdata
+from vitalmart.report import reference
 from vitalmart.report import sections as sx
 from vitalmart.report.render import render_html
 from vitalmart.report.rules import Catalog, Finding, correlations, evaluate, load_catalog
@@ -134,10 +135,13 @@ def data_basis(d: rdata.ReportData, metric: str | None) -> str:
              source=_source_label(d, src) if src else "–")
 
 
-def explain(sections: list[sx.Section], d: rdata.ReportData, cat: Catalog) -> None:
-    """Fill every fact's explanation ("Mit jelent?") and justification ("Indoklás") and the
-    section intros from rules.yaml → explanations (texts need professional review)."""
+def explain(sections: list[sx.Section], d: rdata.ReportData, cat: Catalog,
+            profile: reference.Profile | None = None) -> None:
+    """Fill every fact's explanation ("Mit jelent?") and justification ("Indoklás"), the
+    European comparison row (v1.2) and the section intros from rules.yaml → explanations
+    (texts need professional review)."""
     ex = cat.explanations
+    ref_texts = ex.get("reference") or {}
     facts_ex = ex.get("facts") or {}
     intros = ex.get("sections") or {}
     for s in sections:
@@ -147,6 +151,9 @@ def explain(sections: list[sx.Section], d: rdata.ReportData, cat: Catalog) -> No
             f.what = str(e.get("what", ""))
             metric = f.metric or e.get("metric") or SECTION_METRIC.get(s.key)
             f.why = " ".join(x for x in (str(e.get("calc", "")), data_basis(d, metric)) if x)
+            if profile is not None and ref_texts:
+                cmp = reference.compare(f.key, profile, d.period.end, ref_texts)
+                f.ref = cmp if cmp.shown else None
 
 
 def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: date, end: date,
@@ -180,7 +187,7 @@ def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: da
         if f.section in by_key and by_key[f.section].available:
             by_key[f.section].findings.append(f)
     findings = [f for f in findings if f.section in by_key and by_key[f.section].available]
-    explain(sections, d, cat)
+    explain(sections, d, cat, reference.profile_at(con, person, end))
 
     key_metrics = ["sleep_min", "resting_hr", "steps", *d.hrv_metrics(), "stress_avg"]
     days_with = d.daily.loc[pd.Timestamp(start):pd.Timestamp(end), [

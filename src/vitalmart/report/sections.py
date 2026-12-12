@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 from vitalmart.fmt import fmt_clock, fmt_date, fmt_hm, fmt_num, fmt_signed
 from vitalmart.i18n import has, t
 from vitalmart.report.data import ReportData
+from vitalmart.report.reference import Comparison
 from vitalmart.report.rules import Catalog, Correlation, Finding, social_jetlag
 
 COLORS = {"main": "#0d9488", "soft": "#5eead4", "band": "rgba(13,148,136,0.13)",
@@ -30,6 +31,7 @@ class Fact:
     metric: str | None = None          # data series the value comes from (for the basis)
     what: str = ""
     why: str = ""
+    ref: Comparison | None = None      # European comparison row (v1.2), filled by the engine
 
     def __iter__(self) -> Iterator[str]:     # backwards compatible: label, value = fact
         yield self.label
@@ -468,6 +470,9 @@ def body_section(d: ReportData, cat: Catalog) -> Section:
     sec.facts = [fact("weight", t("report.f.weight"),
                       f"{fmt_num(w.iloc[0], 1)} → {fmt_num(w.iloc[-1], 1)} kg "
                                         f"({len(w)} mérés)")]
+    bmi = d.series("bmi")
+    if len(bmi):
+        sec.facts.append(fact("bmi", t("report.f.bmi"), f"{fmt_num(bmi.iloc[-1], 1)} kg/m²"))
     fat = d.series("body_fat_pct")
     if len(fat) >= 2:
         sec.facts.append(fact("fat", t("report.f.fat"),

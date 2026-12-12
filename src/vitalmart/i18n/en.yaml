@@ -448,6 +448,7 @@ explorer:
     name_required: "Give the analysis a name."
     builtin_readonly: "Built-in analyses cannot be changed / deleted – duplicate and edit the copy."
 report:
+  ref_title: "European comparison"
   findings: "Findings"
   basis_days: "Data: {n} valid days of the {days}-day period · source: {source}."
   basis_activities: "Data: {n} recorded workouts · source: {sources}."
@@ -495,6 +496,7 @@ report:
     consult: "consider medical advice"
     positive: "favourable"
   f:
+    bmi: "Body mass index (BMI, latest)"
     nights: "Nights with data"
     sleep_mean: "Average sleep"
     sleep_median_range: "Median (10th–90th percentile)"
