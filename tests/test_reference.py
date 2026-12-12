@@ -1,4 +1,6 @@
 """v1.2: European comparison row on report cards (Eurostat EHIS 2019, EU27, by sex and age).
+v1.3: muscle-strengthening reference (hlth_ehis_pe9e), "no official reference" on every other
+card (except self-referenced ones), source list in the methodology.
 
 Covers the test plan of the specification: lookup by sex / age band / metric incl. band
 limits and missing data, formatting (unit, source, period), two different profiles in an
@@ -48,7 +50,9 @@ def _num(v: float) -> str:
 
 def test_reference_file_is_complete_and_valid():
     data = load()
-    assert set(data.metrics) == {"who_mean", "bmi"}
+    assert set(data.metrics) == {"who_mean", "bmi", "strength_days"}
+    assert data.sources["hlth_ehis_pe9e"].definition.startswith(
+        "https://ec.europa.eu/eurostat/statistics-explained/")
     for key, m in data.metrics.items():
         assert m.unit == "%" and m.kind == "share"
         src = data.sources[m.source]
@@ -119,10 +123,34 @@ def test_missing_profile_data_gives_reason_never_a_number(profile, key):
     assert not re.search(r"\d+(,\d)?\s?%", c.missing)
 
 
-def test_metric_without_reference_shows_nothing():
+def test_metric_without_reference_says_so_without_a_number():
     for key in ("sleep_mean", "rhr_mean", "hrv_mean", "steps_mean", "stress_mean", "vo2max"):
-        c = compare(key, Profile("female", 1980), ON, TEXTS)
-        assert not c.shown
+        for prof in (Profile("female", 1980), Profile(None, None)):
+            c = compare(key, prof, ON, TEXTS)
+            assert c.shown and c.none and c.text == "" and c.source == ""
+            assert c.missing == TEXTS["missing"]["no_reference"]
+            assert not re.search(r"\d", c.missing)
+
+
+def test_self_referenced_cards_get_no_row():
+    assert set(TEXTS["not_applicable"]) == {"nights", "vs_prev", "rhr_baseline",
+                                            "outside_band", "hrv_trend"}
+    for key in TEXTS["not_applicable"]:
+        assert not compare(key, Profile("female", 1980), ON, TEXTS).shown
+
+
+def test_strength_reference_values_and_sentence():
+    f = compare("strength_days", Profile("female", 1984), ON, TEXTS)
+    m = compare("strength_days", Profile("male", 1984), ON, TEXTS)
+    assert f.text != m.text and not f.none
+    assert f"{_num(_cell('strength_days', 'female', 35, 'MV_MSC'))}%-a" in f.text
+    assert f"{_num(_cell('strength_days', 'female', 35, 'MV_AERO_MSC'))}%-a" in f.text
+    assert "hlth_ehis_pe9e" in f.source and "nem diagnózis" in f.caveat
+    # official values (Eurostat, EU27, 2019): women 35–44 → 17.0 / 11.2 %
+    assert (_cell("strength_days", "female", 35, "MV_MSC"),
+            _cell("strength_days", "female", 35, "MV_AERO_MSC")) == (17.0, 11.2)
+    for r in load().metrics["strength_days"].rows:     # "both" can never exceed "strength"
+        assert r.shares["MV_AERO_MSC"] <= r.shares["MV_MSC"]
 
 
 def test_profile_at_uses_version_valid_on_day_else_current(tmp_path):
@@ -193,6 +221,37 @@ def test_two_profiles_show_their_own_values_below_the_existing_texts(hh):
     assert texts["partner"] != texts["me"]
 
 
+def test_every_card_has_a_reference_row_or_is_self_referenced(hh):
+    """Acceptance: every supported metric shows a European reference or says there is none."""
+    cfg, con = hh
+    q.save_profile(con, "partner", birth_year=1984, sex="female", height_cm=168, max_hr=None,
+                   max_hr_source=None, zones=None)
+    for person in ("partner", "me"):
+        rep = _report(cfg, con, person)
+        facts = [f for s in rep.sections for f in s.facts]
+        assert facts
+        for f in facts:
+            if f.key in TEXTS["not_applicable"]:
+                assert f.ref is None, f.key
+            else:
+                assert f.ref is not None and (f.ref.text or f.ref.missing), f.key
+                if f.ref.text:
+                    assert "Forrás:" in f.ref.source, f.key
+
+
+def test_methodology_lists_reference_sources_in_html_and_pdf(hh):
+    cfg, con = hh
+    rep = _report(cfg, con, "partner")
+    codes = [r.code for r in rep.ref_sources["items"]]
+    assert codes == ["hlth_ehis_bm1e", "hlth_ehis_pe2e", "hlth_ehis_pe9e"]
+    html = render_html(rep)
+    block = html[html.index('id="referenciak"'):html.index('id="nyilatkozat"')]
+    assert all(c in block for c in codes) and "CC BY 4.0" in block and "2019" in block
+    from pypdf import PdfReader
+    text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(report_pdf(rep))).pages)
+    assert TEXTS["sources_title"] in text and all(c in text for c in codes)
+
+
 def test_every_comparison_row_has_caveat_and_pdf_shows_it(hh):
     cfg, con = hh
     q.save_profile(con, "partner", birth_year=1984, sex="female", height_cm=168, max_hr=None,
@@ -252,5 +311,6 @@ def test_fetch_tool_builds_the_file_from_json_stat_offline():
            for spec_ in mod.DATASETS.values()}
     out = mod.build(raw, "2026-12-11")
     data = ReferenceData.model_validate(out)              # the app's own validation
-    assert set(data.metrics) == {"who_mean", "bmi"} and data.retrieved == "2026-12-11"
+    assert set(data.metrics) == {"who_mean", "bmi", "strength_days"}
+    assert data.retrieved == "2026-12-11"
     assert len(data.metrics["bmi"].rows) == 14

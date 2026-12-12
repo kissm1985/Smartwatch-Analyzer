@@ -316,17 +316,28 @@ explanations:
     metrics:
       who_mean: "Az azonos nemű és korú uniós felnőttek ({group}) {MN_GE150}%-a mozog szabadidejében legalább heti 150 percet, {MN_GE300}%-a legalább heti 300 percet; {MN0} % egyáltalán nem végez szabadidős aerob mozgást."
       bmi: "Az azonos nemű és korú uniós felnőttek ({group}) {BMI18P5_24}%-ának BMI-je 18,5–24,9, {BMI_GE25}%-áé 25 vagy több (ebből {BMI_GE30} % 30 vagy több), {BMI_LT18P5}%-áé 18,5 alatti."
+      strength_days: "Az azonos nemű és korú uniós felnőttek ({group}) {MV_MSC}%-a végez izomerősítő mozgást legalább heti két napon; {MV_AERO_MSC}%-a emellett legalább heti 150 perc aerob mozgást is végez."
     source: "Forrás: {publisher}, {survey}, {year} ({code}, {geo})."
     caveat: "Tájékoztató viszonyítás a népességhez – nem norma vagy célérték, nem orvosi értékelés és nem diagnózis."
     method:
       who_mean: "A felmérés önbevalláson alapul, és csak a szabadidős aerob mozgást kérdezi; a kártya értéke az óra adataiból számolt WHO-egyenértékes perc (mérsékelt + 2 × intenzív), ezért a kettő nem pontosan ugyanazt méri."
       bmi: "A felmérésben a testsúlyt és a magasságot a válaszadók maguk adták meg."
+      strength_days: "A felmérés önbevalláson alapul (egy szokásos hét); a kártya értéke az órán rögzített erősítő edzésnapok heti átlaga, ezért a kettő nem pontosan ugyanazt méri."
     missing:
       sex_missing: "Európai összehasonlítás nem érhető el: a profilban nincs megadva a nem (Beállítások → Személyek)."
       sex_other: "Európai összehasonlítás nem érhető el: a felmérés csak nők és férfiak szerinti bontást közöl."
       birth_missing: "Európai összehasonlítás nem érhető el: a profilban nincs megadva a születési év (Beállítások → Személyek)."
       age_out: "Európai összehasonlítás nem érhető el: a felmérés 18 éves és idősebb felnőttekre vonatkozik."
       no_data: "Európai összehasonlítás nem érhető el ehhez a korcsoporthoz."
+      # v1.3: minden olyan kártyán, amelyhez nincs hivatalos uniós adat (becsült szám nem kerülhet be)
+      no_reference: "Ehhez a mérőszámhoz nincs hivatalos európai referenciaadat."
+    # v1.3: a személy saját korábbi adataihoz viszonyító vagy adatlefedettségi kártyák –
+    # népességi összehasonlításnak itt nincs értelme, ezért semmilyen sor nem jelenik meg
+    not_applicable: [nights, vs_prev, rhr_baseline, outside_band, hrv_trend]
+    # v1.3: a Módszertan alatti forráslista
+    sources_title: "Európai referenciaadatok forrásai"
+    sources_intro: "A riportkártyák európai összehasonlító sorai az alábbi hivatalos adatkészletekből származnak. Az adatok a programmal együtt, helyben tárolódnak; a riport készítésekor nincs hálózati kérés."
+    sources_item: "{publisher}: {title} ({code}), {survey}, {year}; {geo}. Adatfrissítés: {updated}, letöltve: {retrieved}."
 
   # megállapítások indoklása: miért ez a minősítés (a {} mezők a paraméterek értékei)
   rules:

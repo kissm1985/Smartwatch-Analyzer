@@ -16,6 +16,7 @@ from vitalmart.ui.common import (
     page_title,
     person_picker,
 )
+from vitalmart.ui.common import plotly_chart as ui_chart
 
 cfg = get_cfg()
 con = get_con(cfg)
@@ -78,7 +79,7 @@ for i, c in enumerate(cards):
             fig.update_layout(height=70, margin={"l": 0, "r": 0, "t": 0, "b": 0},
                               xaxis={"visible": False}, yaxis={"visible": False},
                               showlegend=False)
-            st.plotly_chart(fig, config={"displayModeBar": False, "staticPlot": False},
+            ui_chart(fig, config={"displayModeBar": False, "staticPlot": False},
                             key=f"spark_{c.metric_key}")
 
 with st.expander(t("ui.overview.sources")):

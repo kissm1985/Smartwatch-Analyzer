@@ -57,15 +57,16 @@ jobs:
           uv sync --locked --python 3.13
           npm install --global playwright@1.63.0
           npx --yes playwright@1.63.0 install --with-deps chromium
-      - name: Képernyőteszt minden oldalra, mindkét témában + hálózati ellenőrzés
+      - name: Képernyőteszt minden oldalra, mindkét témában (WCAG AA kontraszt) + hálózati ellenőrzés
         env:
           VITALMART_REQUIRE_BROWSER: "1"     # fail instead of skipping if Playwright is missing
+          VITALMART_SHOTS_DIR: ${{ runner.temp }}/shots
         run: uv run pytest -q -p no:cacheprovider tests/test_ui_theme.py -rs
-      - name: Képernyőképek (hiba esetén)
-        if: failure()
+      - name: Képernyőképek (minden futásnál, átnézéshez)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kepernyokepek
-          path: /tmp/pytest-of-*/pytest-*/test_every_page*/shots/*.png
+          path: ${{ runner.temp }}/shots/*.png
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14

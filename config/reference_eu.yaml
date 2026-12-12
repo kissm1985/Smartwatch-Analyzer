@@ -5,7 +5,7 @@
 version: 1
 geo: EU27_2020
 geo_label: Európai Unió, 27 tagállam
-retrieved: '2026-12-11'
+retrieved: '2026-12-12'
 licence: '© Európai Unió, Eurostat – az adatok forrásmegjelöléssel szabadon felhasználhatók (CC BY 4.0).
   Módosítás: egy tizedesre kerekítve, magyar címkékkel. Az Eurostat nem felel a felhasználásért.'
 sources:
@@ -24,6 +24,14 @@ sources:
     year: 2019
     updated: 2024-01-03T23:00:00+0100
     url: https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_bm1e/default/table
+  hlth_ehis_pe9e:
+    title: Performing health-enhancing physical activity by sex, age and educational attainment level
+    publisher: Eurostat
+    survey: European Health Interview Survey (EHIS), 3. hullám
+    year: 2019
+    updated: 2024-01-03T23:00:00+0100
+    url: https://ec.europa.eu/eurostat/databrowser/view/hlth_ehis_pe9e/default/table
+    definition: https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Health-enhancing_physical_activity_statistics
 metrics:
   who_mean:
     source: hlth_ehis_pe2e
@@ -269,3 +277,95 @@ metrics:
         BMI25-29: 48.9
         BMI_GE30: 14.9
         BMI_GE25: 63.8
+  strength_days:
+    source: hlth_ehis_pe9e
+    kind: share
+    unit: '%'
+    categories:
+      MV_MSC: izomerősítés legalább heti 2 napon
+      MV_AERO_MSC: izomerősítés heti 2 napon és legalább heti 150 perc aerob mozgás
+    rows:
+    - sex: female
+      age_min: 18
+      age_max: 24
+      shares:
+        MV_MSC: 27.0
+        MV_AERO_MSC: 20.3
+    - sex: female
+      age_min: 25
+      age_max: 34
+      shares:
+        MV_MSC: 22.6
+        MV_AERO_MSC: 16.2
+    - sex: female
+      age_min: 35
+      age_max: 44
+      shares:
+        MV_MSC: 17.0
+        MV_AERO_MSC: 11.2
+    - sex: female
+      age_min: 45
+      age_max: 54
+      shares:
+        MV_MSC: 17.5
+        MV_AERO_MSC: 11.8
+    - sex: female
+      age_min: 55
+      age_max: 64
+      shares:
+        MV_MSC: 16.3
+        MV_AERO_MSC: 10.4
+    - sex: female
+      age_min: 65
+      age_max: 74
+      shares:
+        MV_MSC: 13.7
+        MV_AERO_MSC: 8.2
+    - sex: female
+      age_min: 75
+      age_max: null
+      shares:
+        MV_MSC: 10.4
+        MV_AERO_MSC: 4.3
+    - sex: male
+      age_min: 18
+      age_max: 24
+      shares:
+        MV_MSC: 41.9
+        MV_AERO_MSC: 33.2
+    - sex: male
+      age_min: 25
+      age_max: 34
+      shares:
+        MV_MSC: 32.7
+        MV_AERO_MSC: 24.9
+    - sex: male
+      age_min: 35
+      age_max: 44
+      shares:
+        MV_MSC: 23.9
+        MV_AERO_MSC: 17.5
+    - sex: male
+      age_min: 45
+      age_max: 54
+      shares:
+        MV_MSC: 18.7
+        MV_AERO_MSC: 13.3
+    - sex: male
+      age_min: 55
+      age_max: 64
+      shares:
+        MV_MSC: 14.9
+        MV_AERO_MSC: 9.8
+    - sex: male
+      age_min: 65
+      age_max: 74
+      shares:
+        MV_MSC: 15.0
+        MV_AERO_MSC: 10.0
+    - sex: male
+      age_min: 75
+      age_max: null
+      shares:
+        MV_MSC: 13.8
+        MV_AERO_MSC: 7.3

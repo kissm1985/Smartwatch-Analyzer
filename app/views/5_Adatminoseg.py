@@ -8,6 +8,7 @@ import streamlit as st
 from vitalmart.i18n import t
 from vitalmart.ui import queries as q
 from vitalmart.ui.common import empty_state, get_cfg, get_con, page_title, person_picker
+from vitalmart.ui.common import plotly_chart as ui_chart
 
 cfg = get_cfg()
 con = get_con(cfg)
@@ -50,7 +51,7 @@ with tabs[0]:
                         labels={"color": "nap", "x": "", "y": ""})
         fig.update_xaxes(tickformat="%Y.%m.")
         fig.update_layout(height=max(300, 18 * len(pivot)), margin={"l": 0, "r": 0, "t": 10})
-        st.plotly_chart(fig, key="dq_heatmap")
+        ui_chart(fig, key="dq_heatmap")
     table(cov)
 with tabs[1]:
     table(gp)

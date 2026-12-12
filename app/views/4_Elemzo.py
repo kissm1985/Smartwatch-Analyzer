@@ -18,6 +18,7 @@ from vitalmart.semantic.spec import MAX_DIMENSIONS, MAX_MEASURES, AnalysisSpec, 
 from vitalmart.semantic.sqlgen import distinct_values_query
 from vitalmart.ui import queries as q
 from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
+from vitalmart.ui.common import plotly_chart as ui_chart
 
 cfg = get_cfg()
 con = get_con(cfg)
@@ -240,7 +241,7 @@ with right:
     if "person" not in dims and len(persons) != 1 and len(person_keys) > 1:
         st.info(t("explorer.person_scoped"))
     if chart != "table":
-        st.plotly_chart(build_figure(res), key="ex_fig")
+        ui_chart(build_figure(res), key="ex_fig")
     shown_from, shown_to = res.date_from, res.date_to
     if shown_from is None and "period" in res.df.columns and len(res.df):
         shown_from, shown_to = res.df["period"].min(), res.df["period"].max()

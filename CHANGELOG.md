@@ -5,6 +5,30 @@ A VitalMart minden kiadása itt szerepel, a legújabb van elöl. A formátum a
 [szemantikus](https://semver.org/lang/hu/) (FŐ.MELLÉK.JAVÍTÓ). Az alkalmazás a Névjegy oldalon
 ugyanezt a listát mutatja; a verziószám forrása a `pyproject.toml`.
 
+## [1.3.0] – 2026-12-12 – Több európai referencia, olvashatóbb sötét mód
+
+### Új
+- Európai összehasonlítás az „Erősítő napok” kártyán: az azonos nemű és korú uniós felnőttek
+  hány százaléka végez izomerősítő mozgást legalább heti két napon, és hányan teljesítik emellett
+  a heti 150 perc aerob mozgást is (Eurostat EHIS 2019, `hlth_ehis_pe9e`, a WHO-ajánlás szerint).
+- Minden olyan kártyán, amelyhez nincs hivatalos uniós adat (pl. alvás, nyugalmi pulzus, HRV,
+  stressz, lépésszám), a riport ezt kiírja: „Ehhez a mérőszámhoz nincs hivatalos európai
+  referenciaadat.” Becsült szám nem jelenik meg. A saját korábbi adatokhoz viszonyító kártyák
+  (pl. „előző időszakhoz képest”, saját alapérték) nem kapnak ilyen sort.
+- „Európai referenciaadatok forrásai” blokk a Módszertan alatt (HTML és PDF): adatkészlet, év,
+  frissítés, letöltés dátuma, licenc.
+
+### Változott
+- Sötét és világos mód: minden szöveg eléri a WCAG 2.1 AA kontrasztot (4,5:1). Sötét módban
+  világosabb teal alapszín sötét gombfelirattal és sötétebb kódblokk-háttér; világos módban
+  minimálisan sötétebb teal, narancs, zöld és piros. A tulajdonos 2026-12-12-én jóváhagyta.
+- A diagramok feliratai (tengelyek, jelmagyarázat) a téma szövegszíneit használják; világos
+  módban eddig a Streamlit szürkéje csak 3,5:1 kontrasztú volt.
+
+### Ellenőrzés
+- A böngészős teszt minden oldalon, mindkét témában megméri minden látható szöveg – a
+  diagramfeliratokat és a riportot is beleértve – kontrasztját; a képernyőképeket a CI eltárolja.
+
 ## [1.2.0] – 2026-12-11 – Európai összehasonlítás a riportkártyákon
 
 ### Új

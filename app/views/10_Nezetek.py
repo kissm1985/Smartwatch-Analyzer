@@ -12,6 +12,7 @@ from vitalmart.semantic.engine import display_frame
 from vitalmart.semantic.model import load_model
 from vitalmart.ui import queries as q
 from vitalmart.ui.common import disclaimer, empty_state, get_cfg, get_con, page_title
+from vitalmart.ui.common import plotly_chart as ui_chart
 
 cfg = get_cfg()
 con = get_con(cfg)
@@ -93,7 +94,7 @@ if current:
             if res.spec.chart == "table":
                 st.dataframe(q.labeled(display_frame(res)), hide_index=True, width="stretch")
             else:
-                st.plotly_chart(build_figure(res), key=f"vw_fig_{i}")
+                ui_chart(build_figure(res), key=f"vw_fig_{i}")
             st.caption(t("explorer.info_rows", rows=q.fmt_num(res.n_rows),
                          date_from=q.fmt_date(res.date_from), date_to=q.fmt_date(res.date_to)))
 disclaimer()

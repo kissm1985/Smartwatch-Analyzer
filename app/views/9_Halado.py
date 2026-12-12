@@ -21,6 +21,7 @@ from vitalmart.ui.common import (
     page_title,
     person_picker,
 )
+from vitalmart.ui.common import plotly_chart as ui_chart
 
 cfg = get_cfg()
 con = get_con(cfg)
@@ -84,8 +85,8 @@ with tab_lag:
         if best is not None:
             st.caption(t("lag.best", lag=best))
         c1, c2 = st.columns(2)
-        c1.plotly_chart(lag.profile_figure(profile, method, chosen), key="lag_profile")
-        c2.plotly_chart(lag.scatter_figure(x, y, chosen, xl, yl), key="lag_scatter")
+        ui_chart(lag.profile_figure(profile, method, chosen), container=c1, key="lag_profile")
+        ui_chart(lag.scatter_figure(x, y, chosen, xl, yl), container=c2, key="lag_scatter")
         with st.expander(t("explorer.table")):
             view = profile.rename(columns={c: t(f"lag.col.{c}") for c in profile.columns})
             st.dataframe(view.round(3), hide_index=True, width="stretch")
@@ -157,9 +158,9 @@ with tab_cmp:
             st.info(t("compare.empty"))
         else:
             st.dataframe(cp.display_table(res), hide_index=True, width="stretch")
-            st.plotly_chart(cp.bar_figure(res), key="cmp_bar")
+            ui_chart(cp.bar_figure(res), key="cmp_bar")
             fig = cp.overlay_figure(res)
             if fig is not None:
-                st.plotly_chart(fig, key="cmp_overlay")
+                ui_chart(fig, key="cmp_overlay")
             st.caption(t("compare.note"))
 disclaimer()

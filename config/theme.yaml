@@ -1,6 +1,9 @@
 # VitalMart arculat (v1.1) – egyetlen forrás a felület és a HTML-riport színeihez.
 # A tulajdonos 2026-12-10-én JÓVÁHAGYTA: „teal” alapszín, semleges szürkék, rendszerbetűk
 # (nincs letöltött / CDN-ről töltött betűkészlet – SPEC 10.1).
+# v1.3 (a tulajdonos 2026-12-12-én jóváhagyta): WCAG 2.1 AA kontraszt (4,5:1) minden szövegre –
+# sötét módban világosabb teal sötét gombfelirattal, sötétebb kódblokk-háttér; világos módban
+# minimálisan sötétebb teal, narancs, zöld és piros. A böngészős teszt minden oldalon méri.
 # A Streamlit-téma kulcsai: theme.<kulcs> (lásd streamlit config); a „report” blokk a riport CSS-e.
 
 font: "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
@@ -14,14 +17,14 @@ chart:
   neutral: "#64748b"
 
 light:
-  primaryColor: "#0f766e"            # teal-700 – fehér háttéren 5,3:1 kontraszt
+  primaryColor: "#0e7069"            # teal (v1.3) – fehér felirattal 5,9:1, kijelölt gombon 4,9:1
   backgroundColor: "#f6f8fa"
   secondaryBackgroundColor: "#eaeef2"
   textColor: "#1f2937"
   borderColor: "#d0d7de"
-  linkColor: "#0f766e"
+  linkColor: "#0e7069"
   sidebarBackgroundColor: "#ffffff"
-  chartCategoricalColors: ["#0f766e", "#6366f1", "#f59e0b", "#e11d48", "#0ea5e9", "#8b5cf6", "#65a30d", "#64748b"]
+  chartCategoricalColors: ["#0e7069", "#6366f1", "#f59e0b", "#e11d48", "#0ea5e9", "#8b5cf6", "#65a30d", "#64748b"]
   report:
     bg: "#f6f8fa"
     card: "#ffffff"
@@ -29,14 +32,17 @@ light:
     ink: "#1f2937"
     muted: "#57606a"
     line: "#d0d7de"
-    accent: "#0f766e"
+    accent: "#0e7069"
     info: "#2563eb"
-    attention: "#b45309"
-    consult: "#dc2626"
-    positive: "#15803d"
+    attention: "#a84d08"
+    consult: "#d02323"
+    positive: "#147a3a"
 
 dark:
-  primaryColor: "#0d9488"            # teal-600 – fehér gombfelirattal 3,7:1
+  primaryColor: "#14b8a6"            # teal-500 (v1.3) – sötét gombfelirattal és sötét háttéren 7,4:1
+  primaryTextColor: "#0f1419"        # v1.3: felirat a teal gombokon / címkéken (a Streamlit fehéret adna: 2,5:1)
+  primaryHoverColor: "#2dd4bf"       # v1.3: gomb rámutatáskor / lenyomva – a sötét felirattal 9,9:1
+  codeBackgroundColor: "#0f1419"     # v1.3: kódblokk – a Streamlit kék kulcsszavai így 4,75:1
   backgroundColor: "#0f1419"
   secondaryBackgroundColor: "#1b232c"
   textColor: "#e6edf3"

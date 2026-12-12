@@ -8,7 +8,8 @@ group in the categories of an official Eurostat survey (EHIS 2019).
 * sex / birth year: the person's profile (dim_user_profile) valid at the end of the period.
 
 No number is ever estimated: missing sex, "other", missing birth year, under 18 or a metric
-without reference data → no figure, at most a short reason.
+without reference data → no figure, only a short reason (v1.3: also on every card without
+official EU data, except the self-referenced cards listed in ``not_applicable``).
 """
 
 from __future__ import annotations
@@ -70,6 +71,7 @@ class RefSource(BaseModel):
     year: int
     url: str
     updated: str = ""
+    definition: str = ""    # where the category definitions are documented (optional)
 
 
 class ReferenceData(BaseModel):
@@ -122,6 +124,7 @@ class Comparison:
     source: str = ""        # source + period
     caveat: str = ""        # informative / not medical / method difference
     missing: str = ""       # why there is no figure (empty when there is one)
+    none: bool = False      # v1.3: no official EU reference exists for this metric at all
 
     @property
     def shown(self) -> bool:
@@ -140,9 +143,12 @@ def compare(metric: str, profile: Profile, on: date, texts: dict[str, Any],
     data = data or load()
     ref = data.metrics.get(metric)
     sentence = (texts.get("metrics") or {}).get(metric)
-    if ref is None or not sentence:
-        return Comparison()                       # no reference data: the row is not shown
     why = texts.get("missing") or {}
+    if metric in (texts.get("not_applicable") or []):
+        return Comparison()                       # self-referenced / coverage card: no row
+    if ref is None or not sentence:               # v1.3: say so, never estimate a number
+        msg = str(why.get("no_reference", ""))
+        return Comparison(missing=msg, none=bool(msg))
     if profile.sex not in ("female", "male"):
         return Comparison(missing=why["sex_other" if profile.sex else "sex_missing"])
     if profile.birth_year is None:
@@ -163,3 +169,23 @@ def compare(metric: str, profile: Profile, on: date, texts: dict[str, Any],
                                            year=src.year, code=ref.source, geo=data.geo_label),
         caveat=" ".join(x for x in (str(texts["caveat"]),
                                     str((texts.get("method") or {}).get(metric, ""))) if x))
+
+
+@dataclass
+class SourceLine:
+    code: str
+    text: str
+    url: str
+    definition: str
+
+
+def source_lines(texts: dict[str, Any], data: ReferenceData | None = None) -> list[SourceLine]:
+    """The reference datasets for the methodology block (v1.3), one line each."""
+    data = data or load()
+    used = {m.source for k, m in data.metrics.items() if (texts.get("metrics") or {}).get(k)}
+    fmt = str(texts.get("sources_item", ""))
+    return [SourceLine(code, fmt.format(publisher=s.publisher, title=s.title, code=code,
+                                        survey=s.survey, year=s.year, geo=data.geo_label,
+                                        updated=s.updated[:10], retrieved=data.retrieved),
+                       s.url, s.definition)
+            for code, s in sorted(data.sources.items()) if code in used]

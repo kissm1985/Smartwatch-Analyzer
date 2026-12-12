@@ -50,6 +50,7 @@ class Report:
     findings: list[Finding] = field(default_factory=list)
     guide: dict[str, Any] = field(default_factory=dict)       # "Hogyan olvasd?" block
     explain_note: str = ""                                    # review note of the texts
+    ref_sources: dict[str, Any] = field(default_factory=dict)  # v1.3: EU reference datasets
 
     @property
     def section_map(self) -> dict[str, sx.Section]:
@@ -213,7 +214,20 @@ def build(con: duckdb.DuckDBPyConnection, cfg: AppConfig, person: str, start: da
         focus=focus, methodology=_methodology(d, cfg, cat), thresholds=thresholds,
         review_note=review, disclaimer=t("app.disclaimer"), findings=findings,
         guide=dict(cat.explanations.get("guide") or {}),
-        explain_note=str(cat.explanations.get("review_note", "")))
+        explain_note=str(cat.explanations.get("review_note", "")),
+        ref_sources=_ref_sources(cat))
+
+
+def _ref_sources(cat: Catalog) -> dict[str, Any]:
+    """Methodology block listing the European reference datasets (v1.3)."""
+    texts = cat.explanations.get("reference") or {}
+    lines = reference.source_lines(texts) if texts else []
+    if not lines:
+        return {}
+    data = reference.load()
+    return {"title": str(texts.get("sources_title", "")),
+            "intro": str(texts.get("sources_intro", "")),
+            "items": lines, "licence": data.licence}
 
 
 # ---------------------------------------------------------------- snapshots / files

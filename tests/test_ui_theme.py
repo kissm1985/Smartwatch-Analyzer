@@ -2,11 +2,12 @@
 
 * every page in light and dark mode: screenshot, app background, no white / black blocks
   (including the report iframe), no Streamlit exception, no request leaving 127.0.0.1;
+* v1.3: WCAG 2.1 AA contrast of every visible text, chart text included (4.5:1, large 3:1);
 * the saved theme wins over the operating system's colour scheme;
 * switching the theme on the Settings page takes effect and survives a new page load.
 
 Skipped automatically when Node.js or the Playwright package is not available.
-Screenshots: <tmp>/shots/*.png (kept by pytest's tmp_path retention for manual review).
+Screenshots: $VITALMART_SHOTS_DIR (CI uploads it as an artifact) or <tmp>/shots/*.png.
 """
 
 from __future__ import annotations
@@ -135,7 +136,8 @@ def test_every_page_readable_in_theme_and_local_only(data_dir, tmp_path, mode):
     srv = Server(data_dir)                          # fresh start = theme read from settings
     try:
         os_scheme = "light" if mode == "dark" else "dark"     # the saved choice must win
-        res = _node("screens.mjs", srv.url, str(tmp_path / "shots"), os_scheme, mode)
+        shots = Path(os.environ.get("VITALMART_SHOTS_DIR") or tmp_path / "shots")
+        res = _node("screens.mjs", srv.url, str(shots), os_scheme, mode)
     finally:
         srv.stop()
     assert res["external"] == [], res["external"]             # no traffic beyond 127.0.0.1
@@ -145,6 +147,7 @@ def test_every_page_readable_in_theme_and_local_only(data_dir, tmp_path, mode):
         lum = _lum(page["app"])
         assert (lum < 0.03) if mode == "dark" else (lum > 0.85), (page["page"], page["app"])
         assert page["nbad"] == 0, (page["page"], page["bad"])
+        assert page["checked"] > 0 and page["nlow"] == 0, (page["page"], page["low"][:5])
         assert Path(page["shot"]).exists()
     report = next(p for p in res["results"] if p["page"] == "Riport")
     assert report["frames"] >= 1                               # the report iframe was checked
