@@ -190,7 +190,9 @@
         <div class="value">{{ f.value }}</div>
         {% if f.what %}<p class="exp"><b>{{ t("report.what") }}</b> {{ f.what }}</p>{% endif %}
         {% if f.why %}<p class="exp"><b>{{ t("report.why") }}:</b> {{ f.why }}</p>{% endif %}
-        {% if f.ref %}
+        {% if f.ref and f.ref.none %}
+        <p class="exp ref ref-none"><b>{{ t("report.ref_title") }}:</b> {{ f.ref.missing }}</p>
+        {% elif f.ref %}
         <div class="ref">
           <div class="ref-title">{{ icon("guide", 14) }}{{ t("report.ref_title") }}</div>
           {% if f.ref.text %}
@@ -229,6 +231,12 @@
   <h3>{{ t("report.thresholds") }}</h3>
   <table><thead><tr><th>{{ t("report.t.parameter") }}</th><th>{{ t("report.t.value") }}</th></tr></thead>
   <tbody>{% for r in rep.thresholds %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
+  {% if rep.ref_sources %}
+  <h3 id="referenciak">{{ rep.ref_sources.title }}</h3>
+  <p>{{ rep.ref_sources.intro }}</p>
+  <ul>{% for r in rep.ref_sources["items"] %}<li>{{ r.text }} <span class="muted small">{{ r.url }}{% if r.definition %} · {{ r.definition }}{% endif %}</span></li>{% endfor %}</ul>
+  <p class="muted small">{{ rep.ref_sources.licence }}</p>
+  {% endif %}
 </section>
 
 <section class="card" id="nyilatkozat">

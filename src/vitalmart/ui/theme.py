@@ -45,6 +45,7 @@ def _variant_options(prefix: str, variant: dict[str, Any], pal: dict[str, Any]
     opts[f"{prefix}.codeFont"] = pal["code_font"]
     opts[f"{prefix}.baseRadius"] = pal["radius"]
     opts[f"{prefix}.showWidgetBorder"] = True
+    opts[f"{prefix}.codeBackgroundColor"] = variant.get("codeBackgroundColor")   # v1.3
     return opts
 
 
@@ -73,6 +74,29 @@ def apply(mode: str) -> None:
         config.set_option(key, value, where_defined="vitalmart settings (ui.theme)")
 
 
+# v1.3: Streamlit always writes white on primary-coloured buttons and multiselect chips; on
+# the lighter dark-mode teal that is 2.5:1, so the label colour comes from theme.yaml.
+_ON_PRIMARY = ('button[data-testid^="stBaseButton-primary"]',
+               'button[data-testid^="stBaseButton-primary"] *',
+               '[data-baseweb="tag"]', '[data-baseweb="tag"] *')
+
+
+def primary_text_css(mode: str) -> str:
+    """CSS for the label colour on primary-coloured elements ("" when Streamlit's white is
+    right). "system" follows the OS scheme like Streamlit's [theme.dark] does."""
+    pal = load_palette()
+    rules = []
+    for variant in ("light", "dark"):
+        colour = pal[variant].get("primaryTextColor")
+        if not colour or (mode in ("light", "dark") and mode != variant):
+            continue
+        rule = f"{', '.join(_ON_PRIMARY)} {{ color: {colour} !important; }}"
+        if mode == "system" or mode not in MODES:
+            rule = f"@media (prefers-color-scheme: {variant}) {{ {rule} }}"
+        rules.append(rule)
+    return f"<style>{' '.join(rules)}</style>" if rules else ""
+
+
 def launch_flags(mode: str) -> list[str]:
     """CLI flags for `streamlit run` so the first page load already has the theme."""
     flags: list[str] = []
@@ -90,3 +114,30 @@ def chart_color(name: str) -> str:
 
 def report_tokens(variant: str) -> dict[str, str]:
     return dict(load_palette()[variant]["report"])
+
+
+def active_variant() -> str:
+    """The theme the browser is showing now ("light" / "dark"); in "system" mode this is the
+    OS scheme Streamlit reports (st.context.theme), "light" before it is known."""
+    try:
+        import streamlit as st
+
+        kind = st.context.theme.type
+    except Exception:                                   # outside a Streamlit session
+        kind = None
+    return kind if kind in ("light", "dark") else "light"
+
+
+def style_figure(fig: Any, variant: str | None = None) -> Any:
+    """v1.3: readable chart text in both themes (WCAG 2.1 AA, 4.5:1). Streamlit's own chart
+    theme draws axis labels in a fixed grey (3.5:1 on the light background); the text colours
+    of the report palette (theme.yaml → report.ink / report.muted) are used instead."""
+    tok = report_tokens(variant or active_variant())
+    ink, muted = tok["ink"], tok["muted"]
+    fig.update_layout(font_color=ink, title_font_color=ink, legend_font_color=ink,
+                      legend_title_font_color=ink)
+    for upd in (fig.update_xaxes, fig.update_yaxes):
+        upd(tickfont_color=muted, title_font_color=muted)
+    fig.update_traces(colorbar_tickfont_color=muted, colorbar_title_font_color=muted,
+                      selector={"type": "heatmap"})
+    return fig

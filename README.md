@@ -186,17 +186,18 @@ minden megállapításnál a minősítés indoklása a küszöbbel) · **3 · H�
 `config/rules.yaml` `explanations` blokkjában vannak, **szakmai felülvizsgálatra szorulóként**
 jelölve, és kizárólag leíró jellegűek.
 
-**Európai összehasonlítás (1.2).** A heti aktív percek és a testtömegindex (BMI) kártyáján az
-„Indoklás” alatt megjelenik, hogy az azonos nemű és korú **uniós felnőttek hány százaléka** esik az
-egyes kategóriákba (Eurostat, European Health Interview Survey, 2019, EU27; forrással és évvel).
-Tájékoztató viszonyítás a népességhez – nem norma, nem célérték, nem orvosi értékelés. A nemet és a
-születési évet a személy profiljából veszi (Beállítások → Személyek); ha valamelyik hiányzik, vagy a
-nem „egyéb”, szám helyett rövid indoklás jelenik meg. Az adatok a `config/reference_eu.yaml`-ban
-vannak, a riport nem megy ki a hálózatra; frissítésük fejlesztői feladat:
-`uv run python tools/fetch_eurostat_reference.py` (letölt az Eurostat API-ról, a fájlt át kell
-nézni és commitolni). A többi mérőszámhoz nincs hivatalos, összeurópai, nem és kor szerinti
-adat (a kohorszvizsgálatok egy-egy országra és más mérési módszerre vonatkoznak), ezért ott a sor
-nem jelenik meg. A HTML-riport sötét módban is olvasható (az operációs rendszer
+**Európai összehasonlítás (1.2, bővítve 1.3).** A heti aktív percek, az erősítő napok és a
+testtömegindex (BMI) kártyáján az „Indoklás” alatt megjelenik, hogy az azonos nemű és korú **uniós
+felnőttek hány százaléka** esik az egyes kategóriákba (Eurostat, European Health Interview Survey,
+2019, EU27; forrással és évvel). Tájékoztató viszonyítás a népességhez – nem norma, nem célérték,
+nem orvosi értékelés. A nemet és a születési évet a személy profiljából veszi (Beállítások →
+Személyek és profil); ha valamelyik hiányzik, vagy a nem „egyéb”, szám helyett rövid indoklás
+jelenik meg. Az adatok a `config/reference_eu.yaml`-ban vannak, a riport nem megy ki a hálózatra;
+frissítésük fejlesztői feladat: `uv run python tools/fetch_eurostat_reference.py` (letölt az
+Eurostat API-ról, a fájlt át kell nézni és commitolni). A többi mérőszámhoz (alvás, pulzus, HRV,
+stressz, lépésszám stb.) nincs hivatalos, összeurópai, nem és kor szerinti adat, ezért ott a kártya
+ezt írja ki: „Ehhez a mérőszámhoz nincs hivatalos európai referenciaadat.” A felhasznált
+adatkészletek listája a riport Módszertan részében található. A HTML-riport sötét módban is olvasható (az operációs rendszer
 vagy az alkalmazás témáját követi); a PDF világos, nyomtatásra szánt.
 
 Minden megállapításnál: mért érték, összehasonlítási alap (küszöb / személyes alapvonal / előző

@@ -40,6 +40,16 @@ DATASETS = {
                  "BMI25-29": "BMI 25–29,9", "BMI_GE30": "BMI 30 vagy felett",
                  "BMI_GE25": "BMI 25 vagy felett"},
     },
+    # v1.3: WHO recommendation – muscle-strengthening on at least 2 days a week (MV_MSC), and
+    # that together with at least 150 min aerobic activity a week (MV_AERO_MSC); definition:
+    # Eurostat Statistics Explained, "Health-enhancing physical activity statistics".
+    "strength_days": {
+        "code": "hlth_ehis_pe9e", "dim": "physact",
+        "cats": {"MV_MSC": "izomerősítés legalább heti 2 napon",
+                 "MV_AERO_MSC": "izomerősítés heti 2 napon és legalább heti 150 perc aerob mozgás"},
+        "definition": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title="
+                      "Health-enhancing_physical_activity_statistics",
+    },
 }
 
 
@@ -77,6 +87,8 @@ def build(raw: dict[str, dict[str, Any]], retrieved: str) -> dict[str, Any]:
             "year": int(YEAR), "updated": d.get("updated", ""),
             "url": f"https://ec.europa.eu/eurostat/databrowser/view/{spec['code']}/default/table",
         }
+        if spec.get("definition"):
+            out["sources"][spec["code"]]["definition"] = spec["definition"]
         rows = []
         for sex_code, sex in SEXES.items():
             for age in AGES:

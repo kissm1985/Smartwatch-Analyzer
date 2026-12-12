@@ -112,12 +112,17 @@ def test_palette_contrast_wcag(variant):
     rep = pal["report"]
     assert _contrast(pal["textColor"], pal["backgroundColor"]) >= 7
     assert _contrast(pal["linkColor"], pal["backgroundColor"]) >= 4.5
-    assert _contrast(pal["primaryColor"], "#ffffff") >= 3        # white label on buttons
+    # v1.3: WCAG 2.1 AA (4.5:1) for every text, also the labels on teal buttons / chips
+    label = pal.get("primaryTextColor", "#ffffff")
+    assert _contrast(pal["primaryColor"], label) >= 4.5
+    assert _contrast(pal["primaryColor"], pal["backgroundColor"]) >= 4.5   # teal as text
+    assert _contrast(pal["primaryColor"], pal["sidebarBackgroundColor"]) >= 4.5
     assert _contrast(rep["ink"], rep["card"]) >= 7
     assert _contrast(rep["muted"], rep["card"]) >= 4.5
     assert _contrast(rep["accent"], rep["card"]) >= 4.5
     for sev in ("info", "attention", "consult", "positive"):
-        assert _contrast(rep[sev], rep["soft"]) >= 3, sev
+        assert _contrast(rep[sev], rep["soft"]) >= 4.5, sev
+        assert _contrast(rep[sev], rep["card"]) >= 4.5, sev
 
 
 def test_no_emoji_icons_left_in_the_ui():
@@ -282,3 +287,42 @@ def test_no_outgoing_network_during_report_and_export(hh, monkeypatch):
     render_html(rep)
     report_pdf(rep)
     assert attempts == []
+
+
+# ---------------------------------------------------------------- v1.3 contrast helpers
+
+def test_primary_label_css_follows_the_mode():
+    assert theme.primary_text_css("light") == ""                     # Streamlit's white
+    dark = theme.primary_text_css("dark")
+    assert "stBaseButton-primary" in dark and "data-baseweb=\"tag\"" in dark
+    assert theme.load_palette()["dark"]["primaryTextColor"] in dark and "@media" not in dark
+    system = theme.primary_text_css("system")
+    assert "@media (prefers-color-scheme: dark)" in system and "light)" not in system
+
+
+def test_code_background_only_in_dark():
+    assert theme.streamlit_options("dark")["theme.codeBackgroundColor"] == "#0f1419"
+    assert theme.streamlit_options("light")["theme.codeBackgroundColor"] is None
+    assert theme.streamlit_options("system")["theme.dark.codeBackgroundColor"] == "#0f1419"
+
+
+@pytest.mark.parametrize("variant", ["light", "dark"])
+def test_chart_text_uses_readable_palette_colours(variant):
+    import plotly.graph_objects as go
+
+    fig = go.Figure(go.Scatter(x=[1, 2], y=[3, 4]))
+    fig.add_trace(go.Heatmap(z=[[1, 2]], xaxis="x", yaxis="y"))
+    theme.style_figure(fig, variant)
+    tok = theme.report_tokens(variant)
+    bg = theme.load_palette()[variant]["backgroundColor"]
+    assert fig.layout.font.color == tok["ink"]
+    assert fig.layout.xaxis.tickfont.color == fig.layout.yaxis.tickfont.color == tok["muted"]
+    assert fig.data[1].colorbar.tickfont.color == tok["muted"]
+    assert _contrast(tok["muted"], bg) >= 4.5 and _contrast(tok["ink"], bg) >= 4.5
+
+
+def test_every_app_chart_goes_through_the_themed_helper():
+    offenders = [f"{p.name}:{i}" for p in (APP / "views").glob("*.py")
+                 for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+                 if ".plotly_chart(" in line]
+    assert offenders == []

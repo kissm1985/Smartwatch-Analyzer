@@ -395,6 +395,11 @@ def report_pdf(rep: Any) -> bytes:
                          [FRAME_W * 0.7, FRAME_W * 0.3])]
     if getattr(rep, "explain_note", ""):
         story.append(p(rep.explain_note, st["muted"]))
+    refs = getattr(rep, "ref_sources", None)
+    if refs:
+        story += [p(refs["title"], st["h3"]), p(refs["intro"], st["body"])]
+        story += [p(f"• {r.text} {r.url}", st["body"]) for r in refs["items"]]
+        story.append(p(refs["licence"], st["muted"]))
     story += [CondPageBreak(40 * mm), p(t("report.section.disclaimer"), st["h1"]),
               note_box(f"{t('report.not_medical')} {rep.disclaimer}", st)]
 

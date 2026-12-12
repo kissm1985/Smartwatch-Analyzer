@@ -14,6 +14,8 @@ from vitalmart.ui.common import ICONS, get_cfg, guard_localhost, sidebar_footer
 st.set_page_config(page_title="VitalMart", page_icon=ICONS["app"], layout="wide")
 cfg = get_cfg()
 theme.apply(cfg.ui.theme)          # light / dark / system – saved in settings.yaml
+if css := theme.primary_text_css(cfg.ui.theme):          # v1.3: readable labels on teal
+    st.html(css)
 guard_localhost()
 
 # Material Symbols (bundled with Streamlit, no download) – one icon set for the whole app

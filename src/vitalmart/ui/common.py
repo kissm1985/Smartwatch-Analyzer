@@ -110,3 +110,11 @@ def sidebar_footer() -> None:
 
     with st.sidebar:
         st.caption(t("ui.version_footer", version=__version__))
+
+
+def plotly_chart(fig, *, container=None, **kwargs) -> None:  # type: ignore[no-untyped-def]
+    """Every Plotly chart of the app goes through here (v1.3): text colours that stay
+    readable in light and dark mode (ui.theme.style_figure)."""
+    from vitalmart.ui.theme import style_figure
+
+    (container or st).plotly_chart(style_figure(fig), **kwargs)
